@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeQuest - Learn 9 Languages by Playing</title>
+  <meta name="description" content="Ninety levels across nine programming languages with duels, contests and streaks. Free to start.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#hero-ctas">Skip to content</a>
+
+  <!-- RATIONALE: single sticky bar, one quiet sign-in link so the hero CTA owns conversion -->
+  <header class="topbar" style="position:fixed; left:0; right:0; top:0;">
+    <a class="sidebar-logo" href="/">
+      <span class="logo-mark">&lt;/&gt;</span><span>CodeQuest</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn btn-ghost btn-sm" href="/login">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="/register">Start free</a>
+      <button id="theme-btn" class="icon-btn" aria-label="Toggle color theme">&#9789;</button>
+    </div>
+  </header>
+
+  <section class="landing-hero">
+    <div style="max-width:880px;">
+      <p class="eyebrow">900 levels &middot; 9 languages &middot; free forever</p>
+      <h1>Master programming<br><span class="accent-text">one quest at a time</span></h1>
+      <p class="hero-sub">
+        Nine languages. Ninety levels. Timed duels, weekly contests and a global leaderboard.
+        Write real code in your browser and level up as you learn.
+      </p>
+      <div class="hero-ctas" id="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="/register">Create your free account</a>
+        <a class="btn btn-ghost" href="/login">I already play</a>
+      </div>
+      <p class="hero-rotator muted" aria-hidden="true">Start with <span id="rotating-lang">JavaScript</span></p>
+      <div class="lang-chips" style="margin-top:var(--space-8);"></div>
+      <div class="stat-band">
+        <div class="stat-band-item"><strong>900</strong>graded levels</div>
+        <div class="stat-band-item"><strong>9</strong>languages</div>
+        <div class="stat-band-item"><strong>100%</strong>free</div>
+        <div class="stat-band-item"><strong>0</strong>setup required</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <h2 style="text-align:center; font-size:var(--text-h2);">Why it sticks</h2>
+    <p class="muted" style="text-align:center; max-width:52ch; margin:0 auto var(--space-6);">
+      Every mechanic is built around deliberate practice and fast feedback loops.
+    </p>
+    <div class="grid feature-grid">
+      <div class="card hoverable"><h3>Ninety real levels</h3><p class="muted small">Theory, annotated examples and a graded challenge for every level across HTML, CSS, JavaScript, PHP, SQL, Python, Kotlin, Java and XML.</p></div>
+      <div class="card hoverable"><h3>In-browser editor</h3><p class="muted small">Syntax highlighting, line numbers and auto-indent. Web languages run live in a sandboxed preview with a console.</p></div>
+      <div class="card hoverable"><h3>Duels and contests</h3><p class="muted small">Beat the clock against simulated rivals, then climb the weekly contest standings for podium badges.</p></div>
+      <div class="card hoverable"><h3>Streaks and achievements</h3><p class="muted small">Daily challenges keep your streak alive while badges like Polyglot and Language Master reward depth.</p></div>
+      <div class="card hoverable"><h3>Community</h3><p class="muted small">Publish snippets, rate and comment on solutions, add friends and compare progress on leaderboards.</p></div>
+      <div class="card hoverable"><h3>Progress you can show</h3><p class="muted small">Generate a polished PDF resume of everything you have mastered and share it anywhere.</p></div>
+    </div>
+  </section>
+
+  <!-- RATIONALE: last viewport = one conversion decision, zero competing links -->
+  <section class="section-pad">
+    <div class="cta-band">
+      <h2>Your first level is ninety seconds away</h2>
+      <p style="max-width:44ch; margin:0 auto var(--space-5); opacity:.9;">No credit card, no setup. Pick a language and write your first line today.</p>
+      <a class="btn btn-lg" href="/register" style="background:#fff; color:#1e1b4b; border:none;">Start learning now</a>
+    </div>
+  </section>
+
+  <footer class="muted small" style="border-top:var(--border-hairline); padding:var(--space-6) var(--space-5); text-align:center;">
+    CodeQuest runs entirely on Cloudflare Workers, D1, R2 and Queues.
+  </footer>
+
+  <script type="module">
+    import { applyStoredTheme, toggleTheme } from '/js/ui.js';
+    import { initLandingPage } from '/js/shell.js';
+    applyStoredTheme();
+    document.getElementById('theme-btn').addEventListener('click', () => toggleTheme());
+    initLandingPage();
+    const langs = ['JavaScript','Python','HTML','CSS','SQL','PHP','Java','Kotlin','XML'];
+    const el = document.getElementById('rotating-lang');
+    let i = 0;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => { i = (i + 1) % langs.length; el.textContent = langs[i]; }, 2200);
+    } else {
+      el.textContent = langs.join(', ');
+    }
+  </script>
+</body>
+</html>

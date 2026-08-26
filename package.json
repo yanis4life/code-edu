@@ -1,0 +1,22 @@
+{
+  "name": "code-edu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gamified programming education platform for Cloudflare Workers, D1, R2 and Queues",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:schema": "wrangler d1 execute code-edu --remote --file=schema/schema.sql",
+    "db:seed": "wrangler d1 execute code-edu --remote --file=schema/seed.sql",
+    "db:reset": "wrangler d1 execute code-edu --remote --file=schema/schema.sql && wrangler d1 execute code-edu --remote --file=schema/seed.sql",
+    "tail": "wrangler tail",
+    "deploy:pdf": "wrangler deploy --config services/pdf-worker/wrangler.toml",
+    "deploy:analytics": "wrangler deploy --config services/analytics-worker/wrangler.toml",
+    "deploy:analysis": "wrangler deploy --config services/code-analysis-worker/wrangler.toml",
+    "deploy:image": "wrangler deploy --config services/image-worker/wrangler.toml"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,4 @@
+name = "code-edu-image-worker"
+main = "src/entry.py"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["python_workers"]

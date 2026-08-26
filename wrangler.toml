@@ -1,0 +1,69 @@
+name = "code-edu"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+routes = [
+  { pattern = "code-edu.cc.cd", custom_domain = true }
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "code-edu"
+database_id = "d9decac2-d02e-4011-a64e-e1a2d6f0c37d"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "code-edu-files"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "f8c6e66fd2134f5dbb15384a2578a0d7"
+
+[[queues.producers]]
+binding = "JOBS"
+queue = "code-edu-jobs"
+
+[[queues.consumers]]
+queue = "code-edu-jobs"
+max_batch_size = 10
+max_batch_timeout = 5
+max_retries = 3
+dead_letter_queue = "code-edu-jobs-dlq"
+
+[triggers]
+crons = ["0 0 * * *", "0 12 * * 1"]
+
+[vars]
+APP_ENV = "production"
+API_VERSION = "v1"
+JWT_ISSUER = "code-edu"
+ACCESS_TOKEN_TTL = 900
+REFRESH_TOKEN_TTL_DAYS = 7
+PBKDF2_ITERATIONS = 100000
+RATE_LIMIT_AUTH = 30
+RATE_LIMIT_READ = 600
+RATE_LIMIT_WRITE = 200
+MAX_AVATAR_BYTES = 5242880
+MAX_SNIPPET_BYTES = 10485760
+MAX_ATTACHMENT_BYTES = 20971520
+PUBLIC_ORIGIN = "https://code-edu.cc.cd"
+
+[[services]]
+binding = "PDF_SERVICE"
+service = "code-edu-pdf-worker"
+
+[[services]]
+binding = "ANALYTICS_SERVICE"
+service = "code-edu-analytics-worker"
+
+[[services]]
+binding = "IMAGE_SERVICE"
+service = "code-edu-image-worker"
+
+[[services]]
+binding = "CODE_ANALYSIS_SERVICE"
+service = "code-edu-code-analysis-worker"
