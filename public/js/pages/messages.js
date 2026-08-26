@@ -19,8 +19,14 @@ async function init() {
   const layout = el('div', { class: 'chat-layout' });
   const threadList = el('div', { class: 'thread-list', id: 'thread-list' });
   const chatPane = el('div', { class: 'chat-pane' });
+  const isNarrow = () => matchMedia('(max-width: 760px)').matches;
+
+  const backBtn = el('button', { class: 'btn btn-sm btn-ghost chat-back', text: '< Threads' });
+  backBtn.addEventListener('click', () => threadList.classList.remove('hidden'));
+  const chatHead = el('div', { class: 'chat-head' }, backBtn);
 
   chatPane.append(
+    chatHead,
     el('div', { class: 'chat-scroll', id: 'chat-scroll' },
       el('p', { class: 'muted', style: { margin: 'auto', textAlign: 'center' }, text: 'Select a conversation or start a new one.' })),
     buildComposer()
@@ -119,6 +125,7 @@ async function loadThreads() {
         activeThread = t.username;
         [...list.children].forEach(x => x.classList.remove('active'));
         item.classList.add('active');
+        if (isNarrow()) list.classList.add('hidden');
         loadThreadMessages(t.username);
       });
       list.append(item);

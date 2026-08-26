@@ -70,6 +70,8 @@ export function renderShell(activePath) {
 
   const backdrop = el('div', { class: 'sidebar-backdrop' });
   const sidebar = buildSidebar(activePath);
+  const mqNav = matchMedia('(max-width: 900px)');
+  if (mqNav.matches) sidebar.classList.add('collapsed');
   const mainWrap = el('div', { class: 'main-wrap' });
   const topbar = buildTopbar();
   const content = qs('main.content') || (() => {
@@ -98,7 +100,13 @@ export function renderShell(activePath) {
   backdrop.addEventListener('click', closeMobileNav);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeMobileNav();
-    if (!sidebar.contains(e.target)) return;
+  });
+  mqNav.addEventListener('change', e => {
+    if (e.matches) closeMobileNav();
+    else {
+      sidebar.classList.remove('collapsed');
+      backdrop.classList.remove('open');
+    }
   });
   qsa('a.side-link', sidebar).forEach(a => a.addEventListener('click', closeMobileNav));
 
