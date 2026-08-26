@@ -137,7 +137,7 @@ function buildTable(entries, valueLabel) {
 }
 
 function medal(rank) {
-  return { 1: '\u2460', 2: '\u2461', 3: '\u2462' }[rank] || String(rank);
+  return String(rank);
 }
 
 init().catch(() => {});

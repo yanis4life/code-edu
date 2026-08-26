@@ -78,7 +78,7 @@ function buildHeaderCard(data) {
   });
   function fallback(name) {
     const initial = encodeURIComponent((name || '?')[0].toUpperCase());
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="48" fill="%23232f52"/><text x="48" y="62" font-family="system-ui" font-size="40" fill="%239aa5c0" text-anchor="middle">${initial}</text></svg>`;
+    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="48" fill="%23241d16"/><text x="48" y="62" font-family="system-ui" font-size="40" fill="%23b3a894" text-anchor="middle">${initial}</text></svg>`;
   }
   avatarWrap.append(avatarImg);
   if (isOwn) {
@@ -198,12 +198,12 @@ function buildBadges(achievements) {
 }
 
 function badgeGlyph(code) {
-  const glyphs = {
-    FIRST_CODE: '{ }', CHALLENGER_10: '\u25CE', POLYGLOT: '\u2609', LANGUAGE_MASTER: '\u265A',
-    STREAK_7: '\u2665', SOCIAL_5: '\u263B', DUEL_WIN_1: '\u2694', SNIPPET_5: '\u2733',
-    CONTEST_TOP3: '\u25B2', LEVEL_10: '\u2605'
+  const marks = {
+    FIRST_CODE: '{}', CHALLENGER_10: 'x10', POLYGLOT: '3+', LANGUAGE_MASTER: 'MAX',
+    STREAK_7: '7d', SOCIAL_5: '5f', DUEL_WIN_1: 'VS', SNIPPET_5: '5s',
+    CONTEST_TOP3: 'T3', LEVEL_10: 'L10'
   };
-  return glyphs[code] || '\u2726';
+  return marks[code] || '--';
 }
 
 function buildSideColumn() {

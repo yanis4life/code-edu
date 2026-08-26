@@ -17,15 +17,28 @@ const LANGUAGES = [
 ];
 
 const NAV = [
-  { href: '/dashboard', label: 'Dashboard', icon: '\u2302' },
-  { href: '/languages', label: 'Courses', icon: '\u2261' },
-  { href: '/leaderboard', label: 'Leaderboard', icon: '\u2691' },
-  { href: '/duel', label: 'Duels', icon: '\u2694' },
-  { href: '/contests', label: 'Contests', icon: '\u2605' },
-  { href: '/snippets', label: 'Snippets', icon: '\u2731' },
-  { href: '/messages', label: 'Messages', icon: '\u2709' },
-  { href: '/friends', label: 'Friends', icon: '\u263A' }
+  { href: '/dashboard', label: 'Dashboard' },
+  { href: '/languages', label: 'Courses' },
+  { href: '/leaderboard', label: 'Leaderboard' },
+  { href: '/duel', label: 'Duels' },
+  { href: '/contests', label: 'Contests' },
+  { href: '/snippets', label: 'Snippets' },
+  { href: '/messages', label: 'Messages' },
+  { href: '/friends', label: 'Friends' }
 ];
+
+function svgIcon(name) {
+  const paths = {
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    moon: '<path d="M21 13A8.5 8.5 0 0 1 11 3a7.5 7.5 0 1 0 10 10Z"/>',
+    bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>'
+  };
+  const wrap = document.createElement('span');
+  wrap.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
+  return wrap;
+}
 
 export const App = {
   user: null,
@@ -106,7 +119,7 @@ function buildSidebar(activePath) {
       el('a', {
         class: `side-link${activePath === item.href ? ' active' : ''}`,
         href: item.href
-      }, el('span', { class: 'nav-icon', text: item.icon }), item.label)
+      }, item.label)
     );
   }
 
@@ -133,9 +146,9 @@ function buildSidebar(activePath) {
   const footer = el('div', { class: 'sidebar-footer' });
   footer.append(
     el('a', { class: 'side-link', href: '/profile' },
-      el('span', { text: '\u2699' }), el('span', { text: 'Profile & Settings' })),
-    el('a', { class: 'side-link', href: '/index', onclick: async e => { e.preventDefault(); await api.logout(); location.href = '/index'; } },
-      el('span', { text: '\u23FB' }), el('span', { text: 'Sign out' }))
+      el('span', { text: 'Profile & Settings' })),
+    el('a', { class: 'side-link', href: '/', onclick: async e => { e.preventDefault(); await api.logout(); location.href = '/'; } },
+      el('span', { text: 'Sign out' }))
   );
   sidebar.append(footer);
   return sidebar;
@@ -144,7 +157,8 @@ function buildSidebar(activePath) {
 function buildTopbar() {
   const topbar = el('div', { class: 'topbar' });
 
-  const menuBtn = el('button', { class: 'icon-btn menu-toggle mobile-only', title: 'Menu', text: '\u2630' });
+  const menuBtn = el('button', { class: 'icon-btn menu-toggle mobile-only', title: 'Menu', 'aria-label': 'Menu' });
+  menuBtn.append(svgIcon('menu'));
   topbar.append(menuBtn);
 
   const searchWrap = buildSearch();
@@ -157,8 +171,11 @@ function buildTopbar() {
   xpPill.textContent = `${App.user?.xp ?? 0} XP`;
   actions.append(streak, xpPill);
 
-  const themeBtn = el('button', { class: 'icon-btn', title: 'Toggle theme', text: '\u263D', onclick: () => toggleTheme() });
-  const bell = el('button', { class: 'icon-btn', title: 'Notifications', text: '\u25F4' });
+  const themeBtn = el('button', { class: 'icon-btn', title: 'Toggle theme', 'aria-label': 'Toggle theme' });
+  themeBtn.append(svgIcon('moon'));
+  themeBtn.addEventListener('click', () => toggleTheme());
+  const bell = el('button', { class: 'icon-btn', title: 'Notifications', 'aria-label': 'Notifications' });
+  bell.append(svgIcon('bell'));
   const badgeDot = el('span', { class: 'badge-dot', text: String(App.unread || ''), style: { display: App.unread ? 'grid' : 'none' } });
   bell.append(badgeDot);
 
@@ -208,14 +225,15 @@ function buildTopbar() {
 
 export function fallbackAvatar(username) {
   const initial = encodeURIComponent((username || '?')[0].toUpperCase());
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" rx="36" fill="#232f52"/><text x="36" y="47" font-family="system-ui" font-size="30" font-weight="700" fill="#9aa5c0" text-anchor="middle">${initial}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" rx="36" fill="#241d16"/><text x="36" y="47" font-family="system-ui" font-size="30" font-weight="700" fill="#b3a894" text-anchor="middle">${initial}</text></svg>`;
   return `data:image/svg+xml;utf8,${svg}`;
 }
 
 function buildSearch() {
   const wrap = el('div', { class: 'search-box' });
   const input = el('input', { type: 'search', placeholder: 'Search lessons, users, snippets...', autocomplete: 'off' });
-  const icon = el('span', { class: 'search-icon', text: '\u2315' });
+  const icon = el('span', { class: 'search-icon' });
+  icon.append(svgIcon('search'));
   const results = el('div', { class: 'search-results' });
   wrap.append(icon, input, results);
 

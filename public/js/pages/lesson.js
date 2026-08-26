@@ -216,7 +216,6 @@ function buildDragDrop(items, shuffled) {
     list.innerHTML = '';
     state.order.forEach((itemIdx, pos) => {
       const li = el('li', { class: 'dnd-item', draggable: 'true', dataset: { pos: String(pos) } },
-        el('span', { class: 'dnd-handle', text: '\u2261' }),
         el('span', { style: { flex: 1 }, text: items[itemIdx] }),
         el('span', { class: 'muted small', text: `${pos + 1}` }));
       li.addEventListener('dragstart', e => {

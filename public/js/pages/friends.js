@@ -69,7 +69,7 @@ async function fillFriends(card) {
 }
 
 function messageLink(username) {
-  return el('a', { class: 'btn btn-ghost btn-sm', href: '/messages', title: 'Message', text: '\u2709' });
+  return el('a', { class: 'btn btn-ghost btn-sm', href: '/messages', title: 'Message', text: 'Message' });
 }
 
 function removeButton(username) {
