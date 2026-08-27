@@ -2,10 +2,6 @@ name = "code-edu"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 
-routes = [
-  { pattern = "code-edu.cc.cd", custom_domain = true }
-]
-
 [assets]
 directory = "./public"
 binding = "ASSETS"
