@@ -1,4 +1,3 @@
-import { EXTRA } from './curriculum-extra.mjs';
 
 export const ACHIEVEMENTS = [
   ['FIRST_CODE','First Code','Pass your very first challenge','code',50],
@@ -242,7 +241,6 @@ export const CURRICULUM = [
         payload:{items:['async function loadUser(id) {','  const res = await fetch(`/api/users/${id}`);','  if (!res.ok) throw new Error("failed");','  return await res.json();','}']}, solution:{order:[0,1,2,3,4]}, tests:[], hint:'Fetch, guard, parse.' } }
   ]
 },
-...EXTRA
 ];
 
 export function emitSql() {

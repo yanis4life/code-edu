@@ -62,7 +62,9 @@ function emitSqlFrom(langs) {
     for (const l of lang.lessons) {
       out.push(`INSERT INTO lessons (language,level_num,title,theory,example_code) VALUES ('${lang.language}',${l.level},'${esc(l.title)}','${esc(l.theory)}','${esc(l.example)}');`);
       const c = l.challenge;
-      out.push(`INSERT INTO challenges (lesson_id,type,prompt,payload_json,solution_json,tests_json,hint,hint_cost,xp_reward) VALUES ((SELECT id FROM lessons WHERE language='${lang.language}' AND level_num=${l.level}),'${c.type}','${esc(c.prompt)}','${j(c.payload)}','${j(c.solution)}','${j(c.tests)}','${esc(c.hint)}',15,20);`);
+      const xp = Math.max(10, Math.min(50, 5 + l.level * 2));
+      const hint = Math.round(xp * 0.5);
+      out.push(`INSERT INTO challenges (lesson_id,type,prompt,payload_json,solution_json,tests_json,hint,hint_cost,xp_reward) VALUES ((SELECT id FROM lessons WHERE language='${lang.language}' AND level_num=${l.level}),'${c.type}','${esc(c.prompt)}','${j(c.payload)}','${j(c.solution)}','${j(c.tests)}','${esc(c.hint)}',${hint},${xp});`);
     }
   }
   return out.join('\n') + '\n';
