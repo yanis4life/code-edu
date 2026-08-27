@@ -130,7 +130,7 @@ export async function sigv4Presign({ accessKeyId, secretAccessKey, host, region,
   const kSigning = await rawHmac(kService, 'aws4_request');
   const signature = await rawHmac(kSigning, stringToSign);
   const hexSig = [...signature].map(b => b.toString(16).padStart(2, '0')).join('');
-  return `https:
+  return `https://${host}${path}?${canonicalQuery}&X-Amz-Signature=${hexSig}`;
 }
 
 async function rawHmac(keyData, message) {

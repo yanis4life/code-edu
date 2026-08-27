@@ -107,7 +107,7 @@ export async function uploadAvatar(c) {
 
   if (typeof c.env.IMAGE_SERVICE !== 'undefined' && c.env.IMAGE_SERVICE) {
     try {
-      const check = await c.env.IMAGE_SERVICE.fetch('https:
+      const check = await c.env.IMAGE_SERVICE.fetch('https://img/inspect', {
         method: 'POST',
         body: buf,
         headers: { 'Content-Type': contentType }
