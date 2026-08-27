@@ -2,33 +2,13 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CodeQuest — Learn 9 Languages by Playing</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <title>CodeQuest - Learn 9 Languages by Playing</title>
   <meta name="description" content="Ninety levels across nine programming languages with duels, contests and streaks. Free to start.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .landing-languages { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); max-width: 720px; margin: var(--space-8) auto 0; }
-    .landing-lang-card { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-raised); font-weight: 600; font-size: var(--text-sm); transition: border-color var(--dur-fast) var(--ease-out); }
-    .landing-lang-card:hover { border-color: var(--brand); text-decoration: none; }
-    .landing-lang-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .landing-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); margin-top: var(--space-8); }
-    .landing-cta-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--bg-raised); }
-    .landing-cta-card h3 { font-size: var(--text-h3); }
-    .landing-faq { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-2); }
-    .landing-faq details { padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-raised); }
-    .landing-faq summary { font-weight: 600; cursor: pointer; color: var(--text); }
-    .landing-faq summary::-webkit-details-marker { color: var(--brand); }
-    .landing-faq p { margin-top: var(--space-2); font-size: var(--text-sm); }
-    .landing-divider { display: flex; align-items: center; gap: var(--space-4); color: var(--text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.1em; }
-    .landing-divider::before, .landing-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-    @media (max-width: 640px) {
-      .landing-cta-row { grid-template-columns: 1fr; }
-      .landing-languages { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-    }
-  </style>
 </head>
 <body>
   <a class="skip-link" href="#start">Skip to content</a>
@@ -44,10 +24,9 @@
     </div>
   </header>
 
-  
   <section class="landing-hero" id="start">
     <div>
-      <p class="eyebrow">900 levels &middot; 9 languages &middot; free forever</p>
+      <p class="eyebrow">900 levels - 9 languages - free forever</p>
       <h1>Master programming<br><span class="accent-text">one quest at a time</span></h1>
       <p class="hero-sub">
         Nine languages. Ninety levels. Timed duels, weekly contests and a global leaderboard.
@@ -55,10 +34,9 @@
       </p>
       <div class="hero-ctas">
         <a class="btn btn-hero btn-lg" href="/register">Create your free account</a>
-        <a class="btn btn-ghost btn-lg" href="/login">I already play</a>
+        <a class="btn btn-ghost" href="/login">I already play</a>
       </div>
 
-      
       <div class="landing-languages" id="lang-grid"></div>
 
       <div class="stat-band">
@@ -70,17 +48,16 @@
     </div>
   </section>
 
-  
   <section class="section-pad">
     <div class="landing-divider">What you get</div>
-    <div class="grid feature-grid" style="margin-top:var(--space-6);">
+    <div class="grid feature-grid" style="margin-top:var(--space-5);">
       <div class="card hoverable">
         <h3>Ninety real levels</h3>
         <p class="muted small">Theory, annotated examples and a graded challenge for every level across HTML, CSS, JavaScript, PHP, SQL, Python, Kotlin, Java and XML.</p>
       </div>
       <div class="card hoverable">
         <h3>In-browser editor</h3>
-        <p class="muted small">Syntax highlighting, line numbers and auto-indent. Web languages run live in a sandboxed preview with a console.</p>
+        <p class="muted small">Syntax highlighting, line numbers and auto-indent. Web languages run live in a sandboxed preview.</p>
       </div>
       <div class="card hoverable">
         <h3>Duels and contests</h3>
@@ -101,7 +78,6 @@
     </div>
   </section>
 
-  
   <section class="section-pad">
     <div class="landing-cta-row">
       <div class="landing-cta-card">
@@ -119,17 +95,16 @@
     </div>
   </section>
 
-  
   <section class="section-pad">
     <div class="landing-divider">Common questions</div>
-    <div class="landing-faq" style="margin-top:var(--space-6);">
+    <div class="landing-faq" style="margin-top:var(--space-5);">
       <details>
         <summary>Is this really free?</summary>
         <p>Yes. All 90 levels, duels, contests and community features are free. No credit card required, no hidden tiers.</p>
       </details>
       <details>
         <summary>Do I need to install anything?</summary>
-        <p>No. Everything runs in the browser. The code editor, the preview, the duels — all client-side.</p>
+        <p>No. Everything runs in the browser. The code editor, the preview, the duels - all client-side.</p>
       </details>
       <details>
         <summary>What languages are available?</summary>
@@ -142,45 +117,39 @@
     </div>
   </section>
 
-  <footer class="muted small" style="border-top:1px solid var(--border); padding:var(--space-6) var(--space-5); text-align:center;">
+  <footer class="muted small" style="border-top:1px solid var(--border); padding:var(--space-5) var(--space-3); text-align:center;">
     CodeQuest. Learn to code by playing.
   </footer>
 
-  <script type="module">
-    import { applyStoredTheme, toggleTheme } from '/js/ui.js';
-
-    applyStoredTheme();
-    document.getElementById('theme-btn').addEventListener('click', () => toggleTheme());
-
-    const LANGUAGES = [
-      { slug: 'javascript', name: 'JavaScript', color: '#f0db4f' },
-      { slug: 'python', name: 'Python', color: '#4b8bbe' },
-      { slug: 'html', name: 'HTML', color: '#e34c26' },
-      { slug: 'css', name: 'CSS', color: '#264de4' },
-      { slug: 'sql', name: 'SQL', color: '#00758f' },
-      { slug: 'php', name: 'PHP', color: '#777bb3' },
-      { slug: 'java', name: 'Java', color: '#f89820' },
-      { slug: 'kotlin', name: 'Kotlin', color: '#7f52ff' },
-      { slug: 'xml', name: 'XML', color: '#ff6600' }
+  <script>
+    var L = [
+      { s: 'javascript', n: 'JavaScript', c: '#f0db4f' },
+      { s: 'python', n: 'Python', c: '#4b8bbe' },
+      { s: 'html', n: 'HTML', c: '#e34c26' },
+      { s: 'css', n: 'CSS', c: '#264de4' },
+      { s: 'sql', n: 'SQL', c: '#00758f' },
+      { s: 'php', n: 'PHP', c: '#777bb3' },
+      { s: 'java', n: 'Java', c: '#f89820' },
+      { s: 'kotlin', n: 'Kotlin', c: '#7f52ff' },
+      { s: 'xml', n: 'XML', c: '#ff6600' }
     ];
-
-    const grid = document.getElementById('lang-grid');
-    for (const lang of LANGUAGES) {
-      const a = document.createElement('a');
+    var g = document.getElementById('lang-grid');
+    L.forEach(function(l) {
+      var a = document.createElement('a');
       a.className = 'landing-lang-card';
       a.href = '/register';
-      a.innerHTML = '<span class="landing-lang-dot" style="background:' + lang.color + '"></span>' + lang.name;
-      grid.append(a);
-    }
-
-    const langs = ['JavaScript','Python','HTML','CSS','SQL','PHP','Java','Kotlin','XML'];
-    const el = document.querySelector('.hero-rotator span');
-    if (el) {
-      let i = 0;
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setInterval(() => { i = (i + 1) % langs.length; el.textContent = langs[i]; }, 2200);
-      }
-    }
+      a.innerHTML = '<span class="landing-lang-dot" style="background:' + l.c + '"></span>' + l.n;
+      g.append(a);
+    });
+    (function() {
+      var t = document.documentElement.dataset.theme || localStorage.getItem('code-edu-theme') || 'dark';
+      document.documentElement.dataset.theme = t;
+      document.getElementById('theme-btn').onclick = function() {
+        var c = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = c;
+        localStorage.setItem('code-edu-theme', c);
+      };
+    })();
   </script>
 </body>
 </html>
