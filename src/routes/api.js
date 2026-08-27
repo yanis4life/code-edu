@@ -11,6 +11,7 @@ import * as contests from '../controllers/contests.controller.js';
 import * as search from '../controllers/search.controller.js';
 import * as notifications from '../controllers/notifications.controller.js';
 import * as files from '../controllers/files.controller.js';
+import * as projects from '../controllers/projects.controller.js';
 import * as admin from '../controllers/admin.controller.js';
 
 const authed = [requireAuth()];
@@ -85,6 +86,16 @@ export function buildApiRouter() {
   r.get('/api/v1/export/:jobId', ...authed, files.getExportStatus);
 
   r.get('/files/:key', ...open, files.serveFile);
+
+
+  r.get('/api/v1/projects', projects.listProjects);
+  r.post('/api/v1/projects', ...authed, projects.createProject);
+  r.get('/api/v1/projects/:id', projects.getProject);
+  r.put('/api/v1/projects/:id', ...authed, projects.updateProject);
+  r.delete('/api/v1/projects/:id', ...authed, projects.deleteProject);
+  r.post('/api/v1/projects/:id/upload', ...authed, projects.uploadProjectFile);
+  r.post('/api/v1/projects/:id/star', ...authed, projects.starProject);
+  r.get('/api/v1/projects/:id/download', projects.serveProjectFile);
 
   return r;
 }

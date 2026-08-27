@@ -216,3 +216,28 @@ CREATE TRIGGER IF NOT EXISTS users_au AFTER UPDATE ON users BEGIN
 END;
 CREATE VIEW IF NOT EXISTS leaderboard_global AS
 SELECT id AS user_id, username, avatar_key, xp, level, streak FROM users WHERE banned = 0 ORDER BY xp DESC;
+
+CREATE TABLE IF NOT EXISTS projects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  language TEXT NOT NULL DEFAULT '',
+  visibility TEXT NOT NULL DEFAULT 'public',
+  file_key TEXT,
+  file_size INTEGER NOT NULL DEFAULT 0,
+  file_name TEXT NOT NULL DEFAULT '',
+  repo_url TEXT NOT NULL DEFAULT '',
+  stars INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_projects_user ON projects(user_id, visibility);
+CREATE INDEX IF NOT EXISTS idx_projects_public ON projects(visibility, created_at);
+
+CREATE TABLE IF NOT EXISTS project_stars (
+  project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (project_id, user_id)
+);
+

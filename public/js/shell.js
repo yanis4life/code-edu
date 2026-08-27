@@ -24,7 +24,8 @@ const NAV = [
   { href: '/contests', label: 'Contests' },
   { href: '/snippets', label: 'Snippets' },
   { href: '/messages', label: 'Messages' },
-  { href: '/friends', label: 'Friends' }
+  { href: '/friends', label: 'Friends' },
+  { href: '/projects', label: 'Projects' }
 ];
 
 function svgIcon(name) {
