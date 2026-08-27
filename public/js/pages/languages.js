@@ -59,7 +59,7 @@ function buildSkillTree(mastery) {
   const width = cols * cellW + 60;
   const height = rows * rowH + 40;
 
-  const svgNS = 'http:
+  const svgNS = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.setAttribute('width', '100%');

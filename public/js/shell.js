@@ -233,8 +233,8 @@ function buildTopbar() {
 
 export function fallbackAvatar(username) {
   const initial = encodeURIComponent((username || '?')[0].toUpperCase());
-  const svg = `<svg xmlns="http:
-  return `data:image/svg+xml;utf8,${svg}`;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" rx="36" fill="#241d16"/><text x="36" y="47" font-family="system-ui" font-size="30" font-weight="700" fill="#b3a894" text-anchor="middle">' + initial + '</text></svg>';
+  return 'data:image/svg+xml;utf8,' + svg;
 }
 
 function buildSearch() {
