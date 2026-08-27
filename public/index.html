@@ -3,16 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CodeQuest - Learn 9 Languages by Playing</title>
+  <title>CodeQuest — Learn 9 Languages by Playing</title>
   <meta name="description" content="Ninety levels across nine programming languages with duels, contests and streaks. Free to start.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .landing-languages { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); max-width: 720px; margin: var(--space-8) auto 0; }
+    .landing-lang-card { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-raised); font-weight: 600; font-size: var(--text-sm); transition: border-color var(--dur-fast) var(--ease-out); }
+    .landing-lang-card:hover { border-color: var(--brand); text-decoration: none; }
+    .landing-lang-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .landing-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); margin-top: var(--space-8); }
+    .landing-cta-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--bg-raised); }
+    .landing-cta-card h3 { font-size: var(--text-h3); }
+    .landing-faq { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-2); }
+    .landing-faq details { padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-raised); }
+    .landing-faq summary { font-weight: 600; cursor: pointer; color: var(--text); }
+    .landing-faq summary::-webkit-details-marker { color: var(--brand); }
+    .landing-faq p { margin-top: var(--space-2); font-size: var(--text-sm); }
+    .landing-divider { display: flex; align-items: center; gap: var(--space-4); color: var(--text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.1em; }
+    .landing-divider::before, .landing-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    @media (max-width: 640px) {
+      .landing-cta-row { grid-template-columns: 1fr; }
+      .landing-languages { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    }
+  </style>
 </head>
 <body>
-  <a class="skip-link" href="#hero-ctas">Skip to content</a>  <header class="topbar" style="position:fixed; left:0; right:0; top:0;">
-    <a class="sidebar-logo" href="/">
+  <a class="skip-link" href="#start">Skip to content</a>
+
+  <header class="topbar" style="position:fixed; left:0; right:0; top:0; background:var(--bg);">
+    <a class="sidebar-logo" href="/" style="margin:0;">
       <span class="logo-mark">&lt;/&gt;</span><span>CodeQuest</span>
     </a>
     <div class="topbar-actions">
@@ -22,20 +44,23 @@
     </div>
   </header>
 
-  <section class="landing-hero">
-    <div style="max-width:880px;">
+  
+  <section class="landing-hero" id="start">
+    <div>
       <p class="eyebrow">900 levels &middot; 9 languages &middot; free forever</p>
       <h1>Master programming<br><span class="accent-text">one quest at a time</span></h1>
       <p class="hero-sub">
         Nine languages. Ninety levels. Timed duels, weekly contests and a global leaderboard.
         Write real code in your browser and level up as you learn.
       </p>
-      <div class="hero-ctas" id="hero-ctas">
-        <a class="btn btn-primary btn-lg" href="/register">Create your free account</a>
-        <a class="btn btn-ghost" href="/login">I already play</a>
+      <div class="hero-ctas">
+        <a class="btn btn-hero btn-lg" href="/register">Create your free account</a>
+        <a class="btn btn-ghost btn-lg" href="/login">I already play</a>
       </div>
-      <p class="hero-rotator muted" aria-hidden="true">Start with <span id="rotating-lang">JavaScript</span></p>
-      <div class="lang-chips" style="margin-top:var(--space-8);"></div>
+
+      
+      <div class="landing-languages" id="lang-grid"></div>
+
       <div class="stat-band">
         <div class="stat-band-item"><strong>900</strong>graded levels</div>
         <div class="stat-band-item"><strong>9</strong>languages</div>
@@ -45,44 +70,116 @@
     </div>
   </section>
 
+  
   <section class="section-pad">
-    <h2 style="text-align:center; font-size:var(--text-h2);">Why it sticks</h2>
-    <p class="muted" style="text-align:center; max-width:52ch; margin:0 auto var(--space-6);">
-      Every mechanic is built around deliberate practice and fast feedback loops.
-    </p>
-    <div class="grid feature-grid">
-      <div class="card hoverable"><h3>Ninety real levels</h3><p class="muted small">Theory, annotated examples and a graded challenge for every level across HTML, CSS, JavaScript, PHP, SQL, Python, Kotlin, Java and XML.</p></div>
-      <div class="card hoverable"><h3>In-browser editor</h3><p class="muted small">Syntax highlighting, line numbers and auto-indent. Web languages run live in a sandboxed preview with a console.</p></div>
-      <div class="card hoverable"><h3>Duels and contests</h3><p class="muted small">Beat the clock against simulated rivals, then climb the weekly contest standings for podium badges.</p></div>
-      <div class="card hoverable"><h3>Streaks and achievements</h3><p class="muted small">Daily challenges keep your streak alive while badges like Polyglot and Language Master reward depth.</p></div>
-      <div class="card hoverable"><h3>Community</h3><p class="muted small">Publish snippets, rate and comment on solutions, add friends and compare progress on leaderboards.</p></div>
-      <div class="card hoverable"><h3>Progress you can show</h3><p class="muted small">Generate a polished PDF resume of everything you have mastered and share it anywhere.</p></div>
-    </div>
-  </section>  <section class="section-pad">
-    <div class="cta-band">
-      <h2>Your first level is ninety seconds away</h2>
-      <p style="max-width:44ch; margin:0 auto var(--space-5); opacity:.9;">No credit card, no setup. Pick a language and write your first line today.</p>
-      <a class="btn btn-lg" href="/register" style="background:#fffdf7; color:#241c12; border:none;">Start learning now</a>
+    <div class="landing-divider">What you get</div>
+    <div class="grid feature-grid" style="margin-top:var(--space-6);">
+      <div class="card hoverable">
+        <h3>Ninety real levels</h3>
+        <p class="muted small">Theory, annotated examples and a graded challenge for every level across HTML, CSS, JavaScript, PHP, SQL, Python, Kotlin, Java and XML.</p>
+      </div>
+      <div class="card hoverable">
+        <h3>In-browser editor</h3>
+        <p class="muted small">Syntax highlighting, line numbers and auto-indent. Web languages run live in a sandboxed preview with a console.</p>
+      </div>
+      <div class="card hoverable">
+        <h3>Duels and contests</h3>
+        <p class="muted small">Beat the clock against simulated rivals, then climb the weekly contest standings for podium badges.</p>
+      </div>
+      <div class="card hoverable">
+        <h3>Streaks and achievements</h3>
+        <p class="muted small">Daily challenges keep your streak alive while badges like Polyglot and Language Master reward depth.</p>
+      </div>
+      <div class="card hoverable">
+        <h3>Community</h3>
+        <p class="muted small">Publish snippets, rate and comment on solutions, add friends and compare progress on leaderboards.</p>
+      </div>
+      <div class="card hoverable">
+        <h3>Progress you can show</h3>
+        <p class="muted small">Generate a polished PDF resume of everything you have mastered and share it anywhere.</p>
+      </div>
     </div>
   </section>
 
-  <footer class="muted small" style="border-top:var(--border-hairline); padding:var(--space-6) var(--space-5); text-align:center;">
+  
+  <section class="section-pad">
+    <div class="landing-cta-row">
+      <div class="landing-cta-card">
+        <p class="eyebrow" style="margin:0;">New to code?</p>
+        <h3>Start with the basics</h3>
+        <p class="muted small">No prior experience needed. Pick a language and write your first line in under two minutes.</p>
+        <a class="btn btn-primary" href="/register">Begin learning</a>
+      </div>
+      <div class="landing-cta-card">
+        <p class="eyebrow" style="margin:0;">Already know a language?</p>
+        <h3>Skip to the challenge</h3>
+        <p class="muted small">Jump straight into duels, contests and the snippet library. Prove what you know and earn your rank.</p>
+        <a class="btn btn-ghost" href="/register">Create account</a>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="section-pad">
+    <div class="landing-divider">Common questions</div>
+    <div class="landing-faq" style="margin-top:var(--space-6);">
+      <details>
+        <summary>Is this really free?</summary>
+        <p>Yes. All 90 levels, duels, contests and community features are free. No credit card required, no hidden tiers.</p>
+      </details>
+      <details>
+        <summary>Do I need to install anything?</summary>
+        <p>No. Everything runs in the browser. The code editor, the preview, the duels — all client-side.</p>
+      </details>
+      <details>
+        <summary>What languages are available?</summary>
+        <p>HTML, CSS, JavaScript, PHP, SQL, Python, Kotlin, Java and XML. Each has 10 levels with theory, examples and a graded challenge.</p>
+      </details>
+      <details>
+        <summary>How do streaks and XP work?</summary>
+        <p>Complete one challenge per day to keep your streak alive. XP is earned from lessons, duels, contests and achievements. Levels unlock as you accumulate XP.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="muted small" style="border-top:1px solid var(--border); padding:var(--space-6) var(--space-5); text-align:center;">
     CodeQuest. Learn to code by playing.
   </footer>
 
   <script type="module">
     import { applyStoredTheme, toggleTheme } from '/js/ui.js';
-    import { initLandingPage } from '/js/shell.js';
+
     applyStoredTheme();
     document.getElementById('theme-btn').addEventListener('click', () => toggleTheme());
-    initLandingPage();
+
+    const LANGUAGES = [
+      { slug: 'javascript', name: 'JavaScript', color: '#f0db4f' },
+      { slug: 'python', name: 'Python', color: '#4b8bbe' },
+      { slug: 'html', name: 'HTML', color: '#e34c26' },
+      { slug: 'css', name: 'CSS', color: '#264de4' },
+      { slug: 'sql', name: 'SQL', color: '#00758f' },
+      { slug: 'php', name: 'PHP', color: '#777bb3' },
+      { slug: 'java', name: 'Java', color: '#f89820' },
+      { slug: 'kotlin', name: 'Kotlin', color: '#7f52ff' },
+      { slug: 'xml', name: 'XML', color: '#ff6600' }
+    ];
+
+    const grid = document.getElementById('lang-grid');
+    for (const lang of LANGUAGES) {
+      const a = document.createElement('a');
+      a.className = 'landing-lang-card';
+      a.href = '/register';
+      a.innerHTML = '<span class="landing-lang-dot" style="background:' + lang.color + '"></span>' + lang.name;
+      grid.append(a);
+    }
+
     const langs = ['JavaScript','Python','HTML','CSS','SQL','PHP','Java','Kotlin','XML'];
-    const el = document.getElementById('rotating-lang');
-    let i = 0;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setInterval(() => { i = (i + 1) % langs.length; el.textContent = langs[i]; }, 2200);
-    } else {
-      el.textContent = langs.join(', ');
+    const el = document.querySelector('.hero-rotator span');
+    if (el) {
+      let i = 0;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setInterval(() => { i = (i + 1) % langs.length; el.textContent = langs[i]; }, 2200);
+      }
     }
   </script>
 </body>

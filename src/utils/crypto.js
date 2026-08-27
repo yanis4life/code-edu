@@ -3,7 +3,7 @@ const encoder = new TextEncoder();
 export function b64urlEncode(bytes) {
   let bin = '';
   for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(bin).replace(/\+/g, '-').replace(/\
 }
 
 export function b64urlDecode(str) {
@@ -130,7 +130,7 @@ export async function sigv4Presign({ accessKeyId, secretAccessKey, host, region,
   const kSigning = await rawHmac(kService, 'aws4_request');
   const signature = await rawHmac(kSigning, stringToSign);
   const hexSig = [...signature].map(b => b.toString(16).padStart(2, '0')).join('');
-  return `https://${host}${path}?${canonicalQuery}&X-Amz-Signature=${hexSig}`;
+  return `https:
 }
 
 async function rawHmac(keyData, message) {

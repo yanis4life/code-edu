@@ -79,7 +79,7 @@ export async function createSnippet(c) {
 
   try {
     if (typeof c.env.CODE_ANALYSIS_SERVICE !== 'undefined' && c.env.CODE_ANALYSIS_SERVICE) {
-      await c.env.CODE_ANALYSIS_SERVICE.fetch('https://analysis/scan', {
+      await c.env.CODE_ANALYSIS_SERVICE.fetch('https:
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ language: input.language, content: input.content.slice(0, 100000) })

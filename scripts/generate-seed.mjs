@@ -54,18 +54,15 @@ console.log(`seed.sql written: ${FULL.length} languages, ${total} lessons total 
 function emitSqlFrom(langs) {
   const esc = s => String(s).replace(/'/g, "''");
   const j = o => esc(JSON.stringify(o));
-  const out = [];
+  const out = ['DELETE FROM challenges;', 'DELETE FROM lessons;'];
   for (const a of ACHIEVEMENTS) {
     out.push(`INSERT OR IGNORE INTO achievements (code,name,description,icon,xp_bonus) VALUES ('${esc(a[0])}','${esc(a[1])}','${esc(a[2])}','${esc(a[3])}',${a[4]});`);
   }
   for (const lang of langs) {
     for (const l of lang.lessons) {
-      out.push(`INSERT INTO lessons (language,level_num,title,theory,example_code) VALUES ('${lang.language}',${l.level},'${esc(l.title)}','${esc(l.theory)}','${esc(l.example)}')
-ON CONFLICT(language,level_num) DO UPDATE SET title=excluded.title, theory=excluded.theory, example_code=excluded.example_code;`);
+      out.push(`INSERT INTO lessons (language,level_num,title,theory,example_code) VALUES ('${lang.language}',${l.level},'${esc(l.title)}','${esc(l.theory)}','${esc(l.example)}');`);
       const c = l.challenge;
-      out.push(`INSERT INTO challenges (lesson_id,type,prompt,payload_json,solution_json,tests_json,hint,hint_cost,xp_reward)
-VALUES ((SELECT id FROM lessons WHERE language='${lang.language}' AND level_num=${l.level}),'${c.type}','${esc(c.prompt)}','${j(c.payload)}','${j(c.solution)}','${j(c.tests)}','${esc(c.hint)}',15,20)
-ON CONFLICT(lesson_id) DO UPDATE SET type=excluded.type, prompt=excluded.prompt, payload_json=excluded.payload_json, solution_json=excluded.solution_json, tests_json=excluded.tests_json, hint=excluded.hint;`);
+      out.push(`INSERT INTO challenges (lesson_id,type,prompt,payload_json,solution_json,tests_json,hint,hint_cost,xp_reward) VALUES ((SELECT id FROM lessons WHERE language='${lang.language}' AND level_num=${l.level}),'${c.type}','${esc(c.prompt)}','${j(c.payload)}','${j(c.solution)}','${j(c.tests)}','${esc(c.hint)}',15,20);`);
     }
   }
   return out.join('\n') + '\n';

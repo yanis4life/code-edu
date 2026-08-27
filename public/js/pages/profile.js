@@ -78,7 +78,7 @@ function buildHeaderCard(data) {
   });
   function fallback(name) {
     const initial = encodeURIComponent((name || '?')[0].toUpperCase());
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="48" fill="%23241d16"/><text x="48" y="62" font-family="system-ui" font-size="40" fill="%23b3a894" text-anchor="middle">${initial}</text></svg>`;
+    return `data:image/svg+xml;utf8,<svg xmlns="http:
   }
   avatarWrap.append(avatarImg);
   if (isOwn) {

@@ -6,7 +6,10 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 /css/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=86400
 
 /js/*
+  Cache-Control: public, max-age=86400
+
+*.html
   Cache-Control: public, max-age=3600

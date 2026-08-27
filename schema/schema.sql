@@ -1,5 +1,4 @@
 PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -17,7 +16,6 @@ CREATE TABLE IF NOT EXISTS users (
   settings_json TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-
 CREATE TABLE IF NOT EXISTS refresh_tokens (
   token_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -26,7 +24,6 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_refresh_user ON refresh_tokens(user_id);
-
 CREATE TABLE IF NOT EXISTS lessons (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   language TEXT NOT NULL,
@@ -36,7 +33,6 @@ CREATE TABLE IF NOT EXISTS lessons (
   example_code TEXT NOT NULL DEFAULT '',
   unique(language, level_num)
 );
-
 CREATE TABLE IF NOT EXISTS challenges (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
@@ -50,7 +46,6 @@ CREATE TABLE IF NOT EXISTS challenges (
   xp_reward INTEGER NOT NULL DEFAULT 20
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_challenges_lesson ON challenges(lesson_id);
-
 CREATE TABLE IF NOT EXISTS progress (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
@@ -62,7 +57,6 @@ CREATE TABLE IF NOT EXISTS progress (
   PRIMARY KEY (user_id, lesson_id)
 );
 CREATE INDEX IF NOT EXISTS idx_progress_lesson ON progress(lesson_id);
-
 CREATE TABLE IF NOT EXISTS submissions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -73,7 +67,6 @@ CREATE TABLE IF NOT EXISTS submissions (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_submissions_user ON submissions(user_id, challenge_id);
-
 CREATE TABLE IF NOT EXISTS achievements (
   code TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -81,14 +74,12 @@ CREATE TABLE IF NOT EXISTS achievements (
   icon TEXT NOT NULL DEFAULT 'award',
   xp_bonus INTEGER NOT NULL DEFAULT 50
 );
-
 CREATE TABLE IF NOT EXISTS user_achievements (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   achievement_code TEXT NOT NULL REFERENCES achievements(code) ON DELETE CASCADE,
   earned_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (user_id, achievement_code)
 );
-
 CREATE TABLE IF NOT EXISTS friendships (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   requester_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -97,7 +88,6 @@ CREATE TABLE IF NOT EXISTS friendships (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   unique(requester_id, addressee_id)
 );
-
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -109,7 +99,6 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_id, recipient_id, created_at);
-
 CREATE TABLE IF NOT EXISTS snippets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -123,14 +112,12 @@ CREATE TABLE IF NOT EXISTS snippets (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_snippets_lang ON snippets(language, is_public);
-
 CREATE TABLE IF NOT EXISTS snippet_ratings (
   snippet_id INTEGER NOT NULL REFERENCES snippets(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   rating INTEGER NOT NULL,
   PRIMARY KEY (snippet_id, user_id)
 );
-
 CREATE TABLE IF NOT EXISTS snippet_comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   snippet_id INTEGER NOT NULL REFERENCES snippets(id) ON DELETE CASCADE,
@@ -139,7 +126,6 @@ CREATE TABLE IF NOT EXISTS snippet_comments (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_comments_snippet ON snippet_comments(snippet_id);
-
 CREATE TABLE IF NOT EXISTS contests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,
@@ -149,7 +135,6 @@ CREATE TABLE IF NOT EXISTS contests (
   challenge_ids_json TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'open'
 );
-
 CREATE TABLE IF NOT EXISTS contest_participants (
   contest_id INTEGER NOT NULL REFERENCES contests(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -158,7 +143,6 @@ CREATE TABLE IF NOT EXISTS contest_participants (
   finished_at TEXT,
   PRIMARY KEY (contest_id, user_id)
 );
-
 CREATE TABLE IF NOT EXISTS duels (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -175,7 +159,6 @@ CREATE TABLE IF NOT EXISTS duels (
   ended_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_duels_user ON duels(user_id, started_at);
-
 CREATE TABLE IF NOT EXISTS notifications (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -187,7 +170,6 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at);
-
 CREATE TABLE IF NOT EXISTS files (
   key TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -200,7 +182,6 @@ CREATE TABLE IF NOT EXISTS files (
   deleted INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_files_kind ON files(kind, deleted);
-
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY,
   type TEXT NOT NULL,
@@ -211,7 +192,6 @@ CREATE TABLE IF NOT EXISTS jobs (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status, created_at);
-
 CREATE VIRTUAL TABLE IF NOT EXISTS lessons_fts USING fts5(title, theory, language, content='lessons', content_rowid='id');
 CREATE TRIGGER IF NOT EXISTS lessons_ai AFTER INSERT ON lessons BEGIN
   INSERT INTO lessons_fts(rowid, title, theory, language) VALUES (new.id, new.title, new.theory, new.language);
@@ -223,7 +203,6 @@ CREATE TRIGGER IF NOT EXISTS lessons_au AFTER UPDATE ON lessons BEGIN
   INSERT INTO lessons_fts(lessons_fts, rowid, title, theory, language) VALUES ('delete', old.id, old.title, old.theory, old.language);
   INSERT INTO lessons_fts(rowid, title, theory, language) VALUES (new.id, new.title, new.theory, new.language);
 END;
-
 CREATE VIRTUAL TABLE IF NOT EXISTS users_fts USING fts5(username, bio, content='users', content_rowid='rowid');
 CREATE TRIGGER IF NOT EXISTS users_ai AFTER INSERT ON users BEGIN
   INSERT INTO users_fts(rowid, username, bio) VALUES (new.rowid, new.username, new.bio);
@@ -235,6 +214,5 @@ CREATE TRIGGER IF NOT EXISTS users_au AFTER UPDATE ON users BEGIN
   INSERT INTO users_fts(users_fts, rowid, username, bio) VALUES ('delete', old.rowid, old.username, old.bio);
   INSERT INTO users_fts(rowid, username, bio) VALUES (new.rowid, new.username, new.bio);
 END;
-
 CREATE VIEW IF NOT EXISTS leaderboard_global AS
 SELECT id AS user_id, username, avatar_key, xp, level, streak FROM users WHERE banned = 0 ORDER BY xp DESC;

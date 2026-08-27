@@ -181,7 +181,7 @@ async function generateResumePdf(env, userId) {
     languages: mastery.results || [],
     achievements: achievements.results || []
   };
-  const pdfResponse = await env.PDF_SERVICE.fetch('https://pdf/render', {
+  const pdfResponse = await env.PDF_SERVICE.fetch('https:
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(report)
