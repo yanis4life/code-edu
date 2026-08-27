@@ -3,7 +3,7 @@ const encoder = new TextEncoder();
 export function b64urlEncode(bytes) {
   let bin = '';
   for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, '-').replace(/\
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 export function b64urlDecode(str) {
