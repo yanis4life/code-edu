@@ -1,0 +1,19 @@
+:root {
+  --font-family: 'Space Grotesk, Inter, JetBrains Mono', system-ui, sans-serif;
+  --text-xs: 10.2px;
+  --text-sm: 12.8px;
+  --text-base: 16.0px;
+  --text-lg: 20.0px;
+  --text-xl: 25.0px;
+  --text-2xl: 31.2px;
+  --text-3xl: 39.1px;
+  --text-4xl: 48.8px;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+}
+body { font-family: var(--font-family); font-size: var(--text-base); line-height: var(--line-height-normal); }
+h1 { font-size: var(--text-4xl); font-weight: var(--font-weight-bold); }
+h2 { font-size: var(--text-3xl); font-weight: var(--font-weight-bold); }
+h3 { font-size: var(--text-2xl); font-weight: var(--font-weight-bold); }

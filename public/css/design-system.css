@@ -1,0 +1,25 @@
+:root {
+  --brand: "CodeQuest";
+  --color-primary: #e8821e;
+  --color-secondary: #ffa94d;
+  --color-accent: #ffd43b;
+  --font-family: Space Grotesk, Inter, JetBrains Mono;
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+}
+body { font-family: var(--font-family); color: var(--tx); background: var(--bg); }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; font-weight: 600; border-radius: var(--radius-md); border: none; cursor: pointer; transition: all 0.15s ease; }
+.btn-primary { background: var(--color-primary); color: white; }
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.card { background: var(--bg2); border-radius: var(--radius-lg); padding: var(--spacing-lg); box-shadow: var(--shadow-md); border: 1px solid var(--ln); }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 var(--spacing-lg); }

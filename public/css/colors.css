@@ -1,0 +1,16 @@
+:root {
+  --palette-type: complementary;
+  --base-color: #e8821e;
+  --color-1: #e8821e;
+  --color-2: #d5771b;
+  --color-3: #c26d19;
+  --color-4: #b06216;
+  --color-5: #9d5814;
+  --color-6: #8b4e12;
+  --color-7: #78430f;
+  --color-8: #66390d;
+  --color-9: #532e0a;
+  --color-comp-1: #1e83e8;
+  --color-comp-2: #1b76d5;
+  --color-comp-3: #1969c2;
+}
