@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS lessons (
   title TEXT NOT NULL,
   theory TEXT NOT NULL,
   example_code TEXT NOT NULL DEFAULT '',
+  difficulty TEXT NOT NULL DEFAULT 'beginner',
   unique(language, level_num)
 );
 CREATE TABLE IF NOT EXISTS challenges (
