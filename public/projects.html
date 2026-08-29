@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects — CodeEdu</title>
@@ -9,39 +10,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/css/codedu.css">
+
 </head>
 <body data-page="projects">
-  <div class="app-layout">
-    <aside class="sidebar" id="sidebar">
-      <a class="sidebar-logo" href="/"><span class="logo-mark">&lt;/&gt;</span><span>CodeEdu</span></a>
-      <nav>
-        <div class="side-section">Main</div>
-        <a class="side-link" href="/dashboard"><i class="fas fa-th-large"></i>Dashboard</a>
-        <a class="side-link" href="/languages"><i class="fas fa-code"></i>Languages</a>
-        <a class="side-link" href="/snippets"><i class="fas fa-file-code"></i>Snippets</a>
-        <a class="side-link active" href="/projects"><i class="fas fa-folder"></i>Projects</a>
-        <a class="side-link" href="/profile"><i class="fas fa-user"></i>Profile</a>
-      </nav>
-      <div class="sidebar-footer"><a class="side-link" href="/" id="logout-btn"><i class="fas fa-sign-out-alt"></i>Sign out</a></div>
-    </aside>
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-    <div class="main-wrap">
-      <header class="topbar">
-        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu"><i class="fas fa-bars"></i></button>
-        <div class="topbar-stat"><i class="fas fa-bolt"></i><span id="xp-count">0</span> XP</div>
-        <div class="topbar-actions">
-          <div class="avatar" id="user-avatar-btn" tabindex="0" role="button" aria-label="Profile"><span class="avatar-initials" id="avatar-initials">?</span></div>
-          <button id="theme-btn" class="icon-btn" aria-label="Toggle theme"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-        </div>
-      </header>
-      <main class="content" id="page-root"><div class="skeleton" style="min-height:400px;"></div></main>
-    </div>
-  </div>
-  <script>
-    document.getElementById('menu-toggle').onclick=function(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebar-backdrop').classList.toggle('open');};
-    document.getElementById('sidebar-backdrop').onclick=function(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebar-backdrop').classList.remove('open');};
-    (function(){const t=localStorage.getItem('code-edu-theme')||'dark';document.documentElement.dataset.theme=t;document.getElementById('theme-btn').onclick=function(){const c=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=c;localStorage.setItem('code-edu-theme',c);};const token=localStorage.getItem('code-edu-access');if(token){try{const p=JSON.parse(atob(token.split('.')[1]));if(p.username)document.getElementById('avatar-initials').textContent=p.username.charAt(0).toUpperCase()}catch(e){}}})();
-  </script>
-  <script type="module" src="/js/pages/projects.js"></script>
+<main class="content" id="page-root"><div class="skeleton" style="min-height:400px;"></div></main>
+<script type="module" src="/js/pages/projects.js"></script>
 </body>
 </html>
