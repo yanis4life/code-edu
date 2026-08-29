@@ -28,17 +28,17 @@ const NAV = [
   { href: '/projects', label: 'Projects' }
 ];
 
-function svgIcon(name) {
-  const paths = {
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-    moon: '<path d="M21 13A8.5 8.5 0 0 1 11 3a7.5 7.5 0 1 0 10 10Z"/>',
-    bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
-    close: '<path d="m6 6 12 12M18 6 6 18"/>'
+function faIcon(name) {
+  const map = {
+    menu: 'bars',
+    search: 'search',
+    moon: 'moon',
+    bell: 'bell',
+    close: 'times'
   };
-  const wrap = document.createElement('span');
-  wrap.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
-  return wrap;
+  const i = document.createElement('i');
+  i.className = `fas fa-${map[name] || name}`;
+  return i;
 }
 
 export const App = {
@@ -167,7 +167,7 @@ function buildTopbar() {
   const topbar = el('div', { class: 'topbar' });
 
   const menuBtn = el('button', { class: 'icon-btn menu-toggle mobile-only', title: 'Menu', 'aria-label': 'Menu' });
-  menuBtn.append(svgIcon('menu'));
+  menuBtn.append(faIcon('menu'));
   topbar.append(menuBtn);
 
   const searchWrap = buildSearch();
@@ -181,10 +181,10 @@ function buildTopbar() {
   actions.append(streak, xpPill);
 
   const themeBtn = el('button', { class: 'icon-btn', title: 'Toggle theme', 'aria-label': 'Toggle theme' });
-  themeBtn.append(svgIcon('moon'));
+  themeBtn.append(faIcon('moon'));
   themeBtn.addEventListener('click', () => toggleTheme());
   const bell = el('button', { class: 'icon-btn', title: 'Notifications', 'aria-label': 'Notifications' });
-  bell.append(svgIcon('bell'));
+  bell.append(faIcon('bell'));
   const badgeDot = el('span', { class: 'badge-dot', text: String(App.unread || ''), style: { display: App.unread ? 'grid' : 'none' } });
   bell.append(badgeDot);
 
@@ -242,7 +242,7 @@ function buildSearch() {
   const wrap = el('div', { class: 'search-box' });
   const input = el('input', { type: 'search', placeholder: 'Search lessons, users, snippets...', autocomplete: 'off' });
   const icon = el('span', { class: 'search-icon' });
-  icon.append(svgIcon('search'));
+  icon.append(faIcon('search'));
   const results = el('div', { class: 'search-results' });
   wrap.append(icon, input, results);
 

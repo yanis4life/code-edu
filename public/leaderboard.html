@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/css/codedu.css">
 </head>
 <body data-page="leaderboard">
@@ -15,19 +16,19 @@
       <a class="sidebar-logo" href="/"><span class="logo-mark">&lt;/&gt;</span><span>CodeEdu</span></a>
       <nav>
         <div class="side-section">Main</div>
-        <a class="side-link" href="/dashboard"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
-        <a class="side-link" href="/languages"><svg class="icon-svg" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Languages</a>
-        <a class="side-link" href="/lesson"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Current Lesson</a>
-        <a class="side-link active" href="/leaderboard"><svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>Leaderboard</a>
-        <a class="side-link" href="/profile"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+        <a class="side-link" href="/dashboard"><i class="fas fa-th-large"></i>Dashboard</a>
+        <a class="side-link" href="/languages"><i class="fas fa-code"></i>Languages</a>
+        <a class="side-link" href="/lesson"><i class="fas fa-book"></i>Current Lesson</a>
+        <a class="side-link active" href="/leaderboard"><i class="fas fa-chart-bar"></i>Leaderboard</a>
+        <a class="side-link" href="/profile"><i class="fas fa-user"></i>Profile</a>
       </nav>
-      <div class="sidebar-footer"><a class="side-link" href="/" id="logout-btn"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign out</a></div>
+      <div class="sidebar-footer"><a class="side-link" href="/" id="logout-btn"><i class="fas fa-sign-out-alt"></i>Sign out</a></div>
     </aside>
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="main-wrap">
       <header class="topbar">
-        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu"><svg class="icon-svg" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="17" x2="21" y2="17"/></svg></button>
-        <div class="topbar-stat"><svg class="icon-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span id="xp-count">0</span> XP</div>
+        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+        <div class="topbar-stat"><i class="fas fa-bolt"></i><span id="xp-count">0</span> XP</div>
         <div class="topbar-actions">
           <div class="avatar" id="user-avatar-btn" tabindex="0" role="button" aria-label="Profile"><span class="avatar-initials" id="avatar-initials">?</span></div>
           <button id="theme-btn" class="icon-btn" aria-label="Toggle theme"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>

@@ -69,7 +69,7 @@ export function openModal(title, build, { large = false } = {}) {
   const head = el('div', { class: 'modal-head' });
   head.append(el('h3', { text: title }));
   const closeBtn = el('button', { class: 'icon-btn', 'aria-label': 'Close dialog', onclick: () => close() });
-  closeBtn.innerHTML = '<svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+  closeBtn.innerHTML = '<i class="fas fa-times"></i>';
   head.append(closeBtn);
   const inner = el('div');
   modal.append(head, inner);
