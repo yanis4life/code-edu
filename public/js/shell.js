@@ -5,15 +5,15 @@ import { playClick } from './audio.js';
 applyStoredTheme();
 
 const LANGUAGES = [
-  { slug: 'javascript', name: 'JavaScript', color: '#f0db4f' },
-  { slug: 'python', name: 'Python', color: '#4b8bbe' },
-  { slug: 'html', name: 'HTML', color: '#e34c26' },
-  { slug: 'css', name: 'CSS', color: '#264de4' },
-  { slug: 'sql', name: 'SQL', color: '#00758f' },
-  { slug: 'php', name: 'PHP', color: '#777bb3' },
-  { slug: 'java', name: 'Java', color: '#f89820' },
-  { slug: 'kotlin', name: 'Kotlin', color: '#7f52ff' },
-  { slug: 'xml', name: 'XML', color: '#ff6600' }
+  { slug: 'javascript', name: 'JavaScript', color: '#f0db4f', icon: 'fab fa-js' },
+  { slug: 'python', name: 'Python', color: '#4b8bbe', icon: 'fab fa-python' },
+  { slug: 'html', name: 'HTML', color: '#e34c26', icon: 'fab fa-html5' },
+  { slug: 'css', name: 'CSS', color: '#264de4', icon: 'fab fa-css3-alt' },
+  { slug: 'sql', name: 'SQL', color: '#00758f', icon: 'fas fa-database' },
+  { slug: 'php', name: 'PHP', color: '#777bb3', icon: 'fab fa-php' },
+  { slug: 'java', name: 'Java', color: '#f89820', icon: 'fab fa-java' },
+  { slug: 'kotlin', name: 'Kotlin', color: '#7f52ff', icon: 'fas fa-code' },
+  { slug: 'xml', name: 'XML', color: '#ff6600', icon: 'fas fa-tag' }
 ];
 
 const NAV = [
@@ -310,7 +310,7 @@ export function initLandingPage() {
       el('span', {
         class: 'lang-chip',
         style: { animationDelay: `${i * 60}ms` }
-      }, el('span', { class: 'lang-dot', style: { background: lang.color, marginRight: '8px' } }), lang.name)
+      }, el('i', { class: lang.icon, style: { color: lang.color, marginRight: '8px', width: '20px', textAlign: 'center' } }), lang.name)
     );
   });
 }
