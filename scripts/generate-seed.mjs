@@ -19,6 +19,15 @@ import { LESSONS_PHP2 } from './ext2-php.mjs';
 import { LESSONS_SQL2 } from './ext2-sql.mjs';
 import { LESSONS_KT2 } from './ext2-kt.mjs';
 import { LESSONS_XML2 } from './ext2-xml.mjs';
+import { LESSONS_CSS3 } from './ext3-css.mjs';
+import { LESSONS_HTML3 } from './ext3-html.mjs';
+import { LESSONS_JAVASCRIPT3 } from './ext3-js.mjs';
+import { LESSONS_PYTHON3 } from './ext3-py.mjs';
+import { LESSONS_JAVA3 } from './ext3-java.mjs';
+import { LESSONS_PHP3 } from './ext3-php.mjs';
+import { LESSONS_SQL3 } from './ext3-sql.mjs';
+import { LESSONS_KOTLIN3 } from './ext3-kt.mjs';
+import { LESSONS_XML3 } from './ext3-xml.mjs';
 
 const norm = l => Array.isArray(l)
   ? { level:l[0], title:l[1], theory:l[2], example:l[3], challenge:l[4] }
@@ -28,15 +37,15 @@ const add = (language, lessons) => {
   if (!byLang[language]) byLang[language] = [];
   byLang[language].push(...lessons.map(norm));
 };
-add('css', LESSONS_CSS); add('css', LESSONS_CSS2);
-add('html', LESSONS_HTML); add('html', LESSONS_HTML2);
-add('javascript', LESSONS_JS); add('javascript', LESSONS_JS2A); add('javascript', LESSONS_JS2B);
-add('python', LESSONS_PY); add('python', LESSONS_PY2);
-add('java', LESSONS_JAVA); add('java', LESSONS_JAVA2);
-add('php', LESSONS_PHP); add('php', LESSONS_PHP2);
-add('sql', LESSONS_SQL); add('sql', LESSONS_SQL2);
-add('kotlin', LESSONS_KT); add('kotlin', LESSONS_KT2);
-add('xml', LESSONS_XML); add('xml', LESSONS_XML2);
+add('css', LESSONS_CSS); add('css', LESSONS_CSS2); add('css', LESSONS_CSS3);
+add('html', LESSONS_HTML); add('html', LESSONS_HTML2); add('html', LESSONS_HTML3);
+add('javascript', LESSONS_JS); add('javascript', LESSONS_JS2A); add('javascript', LESSONS_JS2B); add('javascript', LESSONS_JAVASCRIPT3);
+add('python', LESSONS_PY); add('python', LESSONS_PY2); add('python', LESSONS_PYTHON3);
+add('java', LESSONS_JAVA); add('java', LESSONS_JAVA2); add('java', LESSONS_JAVA3);
+add('php', LESSONS_PHP); add('php', LESSONS_PHP2); add('php', LESSONS_PHP3);
+add('sql', LESSONS_SQL); add('sql', LESSONS_SQL2); add('sql', LESSONS_SQL3);
+add('kotlin', LESSONS_KT); add('kotlin', LESSONS_KT2); add('kotlin', LESSONS_KOTLIN3);
+add('xml', LESSONS_XML); add('xml', LESSONS_XML2); add('xml', LESSONS_XML3);
 
 const FULL = Object.entries(byLang)
   .map(([language, lessons]) => ({
@@ -59,6 +68,11 @@ const FULL = Object.entries(byLang)
         [2, 2, 2, 3, 3, 3, 3, 4, 4, 4],
         [2, 3, 3, 3, 4, 4, 4, 4, 5, 5],
         [3, 3, 4, 4, 4, 5, 5, 5, 5, 5],
+        [4, 4, 4, 5, 5, 5, 5, 5, 5, 5],
+        [4, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+        [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+        [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+        [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
       ];
       const result = [];
       const used = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -106,5 +120,3 @@ function emitSqlFrom(langs) {
   }
   return out.join('\n') + '\n';
 }
-
-
