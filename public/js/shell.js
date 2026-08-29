@@ -72,7 +72,7 @@ export function renderShell(activePath) {
   const backdrop = el('div', { class: 'sidebar-backdrop' });
   const sidebar = buildSidebar(activePath);
   const mqNav = matchMedia('(max-width: 900px)');
-  if (mqNav.matches) sidebar.classList.add('collapsed');
+  if (mqNav.matches) sidebar.classList.remove('open');
   const mainWrap = el('div', { class: 'main-wrap' });
   const topbar = buildTopbar();
   const content = qs('main.content') || (() => {
@@ -87,15 +87,14 @@ export function renderShell(activePath) {
   document.body.prepend(layout);
 
   const closeMobileNav = () => {
-    sidebar.classList.add('collapsed');
+    sidebar.classList.remove('open');
     backdrop.classList.remove('open');
   };
   const menuBtn = qs('.menu-toggle');
   if (menuBtn) {
     menuBtn.addEventListener('click', () => {
-      const open = !sidebar.classList.contains('collapsed');
-      sidebar.classList.toggle('collapsed', open);
-      backdrop.classList.toggle('open', !open);
+      sidebar.classList.toggle('open');
+      backdrop.classList.toggle('open');
     });
   }
   backdrop.addEventListener('click', closeMobileNav);
@@ -105,7 +104,7 @@ export function renderShell(activePath) {
   mqNav.addEventListener('change', e => {
     if (e.matches) closeMobileNav();
     else {
-      sidebar.classList.remove('collapsed');
+      sidebar.classList.add('open');
       backdrop.classList.remove('open');
     }
   });
