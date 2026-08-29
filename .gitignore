@@ -7,4 +7,7 @@ dist/
 .DS_Store
 __pycache__/
 *.bak
-kakarot_history*
+kakarot_history*cf.txt
+index.html
+schema/seed-150.sql
+scripts/generate-curriculum.mjs
