@@ -3,113 +3,200 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CodeQuest - Learn 9 Languages by Playing</title>
-  <meta name="description" content="Ninety levels across nine programming languages with duels, contests and streaks. Free to start.">
+  <title>CodeEdu — Master 9 Languages, 150 Levels Each</title>
+  <meta name="description" content="From 'Hello World' to real coding. 150 levels per language across 9 programming languages. Free, in-browser, gamified learning.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/codedu.css">
 </head>
 <body>
   <a class="skip-link" href="#start">Skip to content</a>
 
-  <header class="topbar" style="position:fixed;left:0;right:0;top:0;background:var(--bg);border-bottom-color:transparent;">
+  <!-- Header -->
+  <header class="topbar" style="border-bottom-color:transparent;background:var(--bg);">
     <a class="sidebar-logo" href="/" style="margin:0;">
-      <span class="logo-mark">&lt;/&gt;</span><span>CodeQuest</span>
+      <span class="logo-mark">&lt;/&gt;</span>
+      <span>CodeEdu</span>
     </a>
     <div class="topbar-actions">
       <a class="btn btn-ghost btn-sm" href="/login">Sign in</a>
       <a class="btn btn-primary btn-sm" href="/register">Start free</a>
-      <button id="theme-btn" class="icon-btn" aria-label="Toggle theme">&#9789;</button>
+      <button id="theme-btn" class="icon-btn" aria-label="Toggle theme">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
     </div>
   </header>
 
+  <!-- Hero -->
   <section class="landing-hero" id="start">
     <div>
-      <p class="eyebrow">900 levels &middot; 9 languages &middot; free forever</p>
-      <h1>Master programming<br><span class="accent-text">one quest at a time</span></h1>
+      <p class="eyebrow">1,350 levels · 9 languages · free forever</p>
+      <h1>From <span class="accent-text">"Hello World"</span><br>to real coding</h1>
       <p class="hero-sub">
-        Nine languages. Ninety levels. Timed duels, weekly contests and a global leaderboard.
-        Write real code in your browser and level up as you learn.
+        150 levels per language. Start at Level 0 with zero experience, climb through syntax, logic, data structures, and finally build real projects. All in your browser, all free.
       </p>
       <div class="hero-ctas">
-        <a class="btn btn-primary btn-lg" href="/register">Create your free account</a>
-        <a class="btn btn-ghost btn-lg" href="/login">I already play</a>
+        <a class="btn btn-primary btn-lg" href="/register">Start your journey</a>
+        <a class="btn btn-ghost btn-lg" href="/login">I already have an account</a>
       </div>
       <div class="landing-languages" id="lang-grid"></div>
       <div class="stat-band">
-        <div class="stat-band-item"><strong>900</strong>graded levels</div>
+        <div class="stat-band-item"><strong>1,350</strong>total levels</div>
         <div class="stat-band-item"><strong>9</strong>languages</div>
+        <div class="stat-band-item"><strong>150</strong>levels each</div>
         <div class="stat-band-item"><strong>100%</strong>free</div>
-        <div class="stat-band-item"><strong>0</strong>setup required</div>
       </div>
     </div>
   </section>
 
+  <!-- How It Works -->
   <section class="section-pad">
-    <div class="landing-divider">What you get</div>
+    <div class="landing-divider">How it works</div>
     <div class="grid feature-grid" style="margin-top:var(--space-6);">
-      <div class="card hoverable"><h3>Ninety real levels</h3><p class="muted small">Theory, examples and a graded challenge for every level across HTML, CSS, JavaScript, PHP, SQL, Python, Kotlin, Java and XML.</p></div>
-      <div class="card hoverable"><h3>In-browser editor</h3><p class="muted small">Syntax highlighting, line numbers, auto-indent. Web languages run live in a sandboxed preview.</p></div>
-      <div class="card hoverable"><h3>Duels and contests</h3><p class="muted small">Beat the clock against simulated rivals, climb weekly contest standings for podium badges.</p></div>
-      <div class="card hoverable"><h3>Streaks and achievements</h3><p class="muted small">Daily challenges keep your streak alive. Badges like Polyglot and Language Master reward depth.</p></div>
-      <div class="card hoverable"><h3>Community</h3><p class="muted small">Publish snippets, rate solutions, add friends, compare progress on leaderboards.</p></div>
-      <div class="card hoverable"><h3>Progress you can show</h3><p class="muted small">Generate a polished PDF resume of everything you have mastered. Share it anywhere.</p></div>
+      <div class="card hoverable">
+        <div style="font-size:2rem;margin-bottom:var(--space-2);">🌱</div>
+        <h3>Start at Level 0</h3>
+        <p class="muted small">No experience? Perfect. Level 0 teaches you to print "Hello World". Every step is gentle.</p>
+      </div>
+      <div class="card hoverable">
+        <div style="font-size:2rem;margin-bottom:var(--space-2);">📈</div>
+        <h3>150 Levels Deep</h3>
+        <p class="muted small">Each language has 150 levels — from variables to APIs, from functions to full-stack projects.</p>
+      </div>
+      <div class="card hoverable">
+        <div style="font-size:2rem;margin-bottom:var(--space-2);">⚡</div>
+        <h3>In-Browser Editor</h3>
+        <p class="muted small">Syntax highlighting, live preview, instant feedback. No setup, no installs, no config.</p>
+      </div>
+      <div class="card hoverable">
+        <div style="font-size:2rem;margin-bottom:var(--space-2);">🏆</div>
+        <h3>Gamified Progression</h3>
+        <p class="muted small">Earn XP, maintain streaks, unlock achievements, climb leaderboards, duel friends.</p>
+      </div>
+      <div class="card hoverable">
+        <div style="font-size:2rem;margin-bottom:var(--space-2);">🌍</div>
+        <h3>9 Languages</h3>
+        <p class="muted small">JavaScript, Python, HTML, CSS, SQL, PHP, Java, Kotlin, XML. Become a true polyglot.</p>
+      </div>
+      <div class="card hoverable">
+        <div style="font-size:2rem;margin-bottom:var(--space-2);">📄</div>
+        <h3>Export Your Progress</h3>
+        <p class="muted small">Generate a polished PDF resume of everything you've mastered. Share it with employers.</p>
+      </div>
     </div>
   </section>
 
+  <!-- Level Progression Preview -->
+  <section class="section-pad" style="text-align:center;">
+    <div class="landing-divider">The path to mastery</div>
+    <div style="margin-top:var(--space-6);display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--space-3);max-width:900px;margin-inline:auto;">
+      <div class="card" style="border-color:var(--ok);">
+        <div class="stat-value" style="font-size:var(--text-3xl);">0–20</div>
+        <div class="stat-label">🌱 Beginner</div>
+        <p class="small muted" style="margin:var(--space-2) 0 0;">Variables, print, strings, numbers, basic input</p>
+      </div>
+      <div class="card" style="border-color:var(--ac);">
+        <div class="stat-value" style="font-size:var(--text-3xl);">21–50</div>
+        <div class="stat-label">📘 Fundamentals</div>
+        <p class="small muted" style="margin:var(--space-2) 0 0;">Loops, conditionals, arrays, functions, scope</p>
+      </div>
+      <div class="card" style="border-color:var(--wa);">
+        <div class="stat-value" style="font-size:var(--text-3xl);">51–80</div>
+        <div class="stat-label">⚙️ Intermediate</div>
+        <p class="small muted" style="margin:var(--space-2) 0 0;">Objects, recursion, error handling, data structures</p>
+      </div>
+      <div class="card" style="border-color:var(--no);">
+        <div class="stat-value" style="font-size:var(--text-3xl);">81–120</div>
+        <div class="stat-label">🔥 Advanced</div>
+        <p class="small muted" style="margin:var(--space-2) 0 0;">Algorithms, async, APIs, OOP, design patterns</p>
+      </div>
+      <div class="card" style="border-color:var(--ac3);">
+        <div class="stat-value" style="font-size:var(--text-3xl);">121–150</div>
+        <div class="stat-label">🚀 Mastery</div>
+        <p class="small muted" style="margin:var(--space-2) 0 0;">Real projects, full-stack, optimization, deployment</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
   <section class="section-pad">
     <div class="landing-cta-row">
       <div class="landing-cta-card">
         <p class="eyebrow" style="margin:0;">New to code?</p>
-        <h3>Start with the basics</h3>
-        <p class="muted small">No experience needed. Pick a language, write your first line in under two minutes.</p>
+        <h3>Start at Level 0</h3>
+        <p class="muted small">No experience needed. Pick a language, write your first "Hello World" in under a minute.</p>
         <a class="btn btn-primary" href="/register">Begin learning</a>
       </div>
       <div class="landing-cta-card">
         <p class="eyebrow" style="margin:0;">Already know a language?</p>
-        <h3>Skip to the challenge</h3>
-        <p class="muted small">Jump into duels, contests and the snippet library. Prove what you know and earn your rank.</p>
+        <h3>Skip ahead</h3>
+        <p class="muted small">Jump straight to the level that matches your skill. Prove what you know, earn your rank.</p>
         <a class="btn btn-ghost" href="/register">Create account</a>
       </div>
     </div>
   </section>
 
+  <!-- FAQ -->
   <section class="section-pad">
     <div class="landing-divider">Common questions</div>
     <div class="landing-faq" style="margin-top:var(--space-6);">
-      <details><summary>Is this really free?</summary><p>Yes. All 90 levels, duels, contests and community features are free. No credit card required.</p></details>
-      <details><summary>Do I need to install anything?</summary><p>No. Everything runs in the browser. The code editor, preview, duels - all client-side.</p></details>
-      <details><summary>What languages are available?</summary><p>HTML, CSS, JavaScript, PHP, SQL, Python, Kotlin, Java and XML. Each has 10 levels with theory, examples and a graded challenge.</p></details>
-      <details><summary>How do streaks and XP work?</summary><p>Complete one challenge per day to keep your streak alive. XP from lessons, duels, contests and achievements. Levels unlock as you accumulate XP.</p></details>
+      <details>
+        <summary>Is this really free?</summary>
+        <p>Yes. All 1,350 levels, duels, contests and community features are free. No credit card required, no time limit.</p>
+      </details>
+      <details>
+        <summary>Do I need to install anything?</summary>
+        <p>No. Everything runs in the browser. The code editor, live preview, duels — all client-side, no downloads.</p>
+      </details>
+      <details>
+        <summary>What does "Level 0" mean?</summary>
+        <p>Level 0 is the absolute starting point. You write your first line of code — typically "Hello, World!" — with full guidance. No prior knowledge assumed.</p>
+      </details>
+      <details>
+        <summary>How many levels per language?</summary>
+        <p>150 levels per language, organized in 5 tiers: Beginner (0–20), Fundamentals (21–50), Intermediate (51–80), Advanced (81–120), and Mastery (121–150).</p>
+      </details>
+      <details>
+        <summary>What languages are available?</summary>
+        <p>JavaScript, Python, HTML, CSS, SQL, PHP, Java, Kotlin and XML. Each with 150 levels from basics to real-world coding.</p>
+      </details>
+      <details>
+        <summary>How do streaks and XP work?</summary>
+        <p>Complete one challenge per day to keep your streak alive. Earn XP from lessons, duels, contests and achievements. Levels unlock as you accumulate XP.</p>
+      </details>
     </div>
   </section>
 
-  <footer style="border-top:1px solid var(--border);padding:var(--space-6) var(--space-4);text-align:center;color:var(--text-muted);font-size:var(--text-sm);">
-    CodeQuest. Learn to code by playing.
+  <!-- Footer -->
+  <footer class="app-footer">
+    CodeEdu — Learn to code, one level at a time. From Hello World to real coding.
   </footer>
 
   <script>
-    var L = [
+    // Language grid
+    const L = [
       { n: 'JavaScript', c: '#f0db4f' }, { n: 'Python', c: '#4b8bbe' },
       { n: 'HTML', c: '#e34c26' }, { n: 'CSS', c: '#264de4' },
       { n: 'SQL', c: '#00758f' }, { n: 'PHP', c: '#777bb3' },
       { n: 'Java', c: '#f89820' }, { n: 'Kotlin', c: '#7f52ff' },
       { n: 'XML', c: '#ff6600' }
     ];
-    var g = document.getElementById('lang-grid');
-    L.forEach(function(l) {
-      var a = document.createElement('a');
+    const g = document.getElementById('lang-grid');
+    L.forEach(l => {
+      const a = document.createElement('a');
       a.className = 'landing-lang-card';
       a.href = '/register';
-      a.innerHTML = '<span class="landing-lang-dot" style="background:' + l.c + '"></span>' + l.n;
+      a.innerHTML = '<span class="landing-lang-dot" style="background:' + l.c + '"></span>' + l.n + ' <span style="margin-left:auto;font-size:0.7em;opacity:0.6;">150 lvls</span>';
       g.append(a);
     });
+
+    // Theme toggle
     (function() {
-      var t = localStorage.getItem('code-edu-theme') || 'dark';
+      const t = localStorage.getItem('code-edu-theme') || 'dark';
       document.documentElement.dataset.theme = t;
       document.getElementById('theme-btn').onclick = function() {
-        var c = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        const c = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = c;
         localStorage.setItem('code-edu-theme', c);
       };

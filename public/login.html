@@ -3,34 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in - CodeQuest</title>
+  <title>Sign in — CodeEdu</title>
+  <meta name="description" content="Sign in to continue your coding journey.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/codedu.css">
 </head>
 <body>
+  <header class="topbar" style="border-bottom-color:transparent;background:var(--bg);">
+    <a class="sidebar-logo" href="/" style="margin:0;">
+      <span class="logo-mark">&lt;/&gt;</span>
+      <span>CodeEdu</span>
+    </a>
+    <div class="topbar-actions">
+      <button id="theme-btn" class="icon-btn" aria-label="Toggle theme">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
   <div class="auth-wrap">
     <div class="auth-card">
       <div style="text-align:center;margin-bottom:var(--space-6);">
         <a class="sidebar-logo" href="/" style="justify-content:center;margin:0;">
-          <span class="logo-mark">&lt;/&gt;</span><span>CodeQuest</span>
+          <span class="logo-mark">&lt;/&gt;</span>
+          <span>CodeEdu</span>
         </a>
       </div>
       <div class="card">
         <h2 style="margin-bottom:var(--space-1);">Welcome back</h2>
-        <p class="muted small" style="margin-bottom:var(--space-6);">Sign in to continue your streak.</p>
+        <p class="muted small" style="margin-bottom:var(--space-6);">Sign in to continue your coding journey.</p>
         <form id="login-form">
           <div class="field">
             <label class="field-label" for="login">Username or email</label>
-            <input id="login" name="login" type="text" autocomplete="username" required>
+            <input id="login" name="login" type="text" autocomplete="username" required placeholder="Enter your username or email">
           </div>
           <div class="field">
             <label class="field-label" for="password">Password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
           </div>
           <div id="error" class="field-error" hidden></div>
-          <button class="btn btn-primary btn-lg" type="submit" style="width:100%;">Sign in</button>
+          <button class="btn btn-primary btn-lg" type="submit" style="width:100%;">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Sign in
+          </button>
         </form>
         <p class="small muted" style="margin-top:var(--space-5);text-align:center;">
           New here? <a href="/register">Create an account</a>
@@ -38,6 +55,18 @@
       </div>
     </div>
   </div>
+
+  <script>
+    (function() {
+      const t = localStorage.getItem('code-edu-theme') || 'dark';
+      document.documentElement.dataset.theme = t;
+      document.getElementById('theme-btn').onclick = function() {
+        const c = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = c;
+        localStorage.setItem('code-edu-theme', c);
+      };
+    })();
+  </script>
   <script type="module" src="/js/pages/login.js"></script>
 </body>
 </html>

@@ -15,38 +15,33 @@
 }
 
 [data-theme="dark"] {
-  --bg: oklch(0.105 0.008 55); --bg2: oklch(0.135 0.01 50);
-  --bg3: oklch(0.17 0.015 48); --bg4: oklch(0.2 0.02 45);
-  --ln: oklch(0.22 0.02 48); --ln2: oklch(0.28 0.025 45);
-  --tx: oklch(0.93 0.01 55); --tx2: oklch(0.6 0.025 50);
-  --tx3: oklch(0.45 0.025 48);
-  --ac: oklch(0.705 0.16 58); --ac2: oklch(0.62 0.18 55);
-  --on-ac: oklch(0.98 0.005 55);
+  --bg: oklch(0.105 0.008 240); --bg2: oklch(0.135 0.01 235);
+  --bg3: oklch(0.17 0.015 230); --bg4: oklch(0.2 0.02 225);
+  --ln: oklch(0.22 0.02 230); --ln2: oklch(0.28 0.025 225);
+  --tx: oklch(0.93 0.01 240); --tx2: oklch(0.6 0.025 235);
+  --tx3: oklch(0.45 0.025 230);
+  --ac: oklch(0.7 0.18 220); --ac2: oklch(0.6 0.2 215);
+  --on-ac: oklch(0.98 0.005 240);
   --ok: oklch(0.7 0.12 150); --ok-bg: oklch(0.2 0.04 150 / 0.2);
   --no: oklch(0.65 0.15 20); --no-bg: oklch(0.2 0.06 20 / 0.2);
   --wa: oklch(0.75 0.14 80); --wa-bg: oklch(0.22 0.05 80 / 0.2);
-  --cd: oklch(0.115 0.01 48); --cd2: oklch(0.17 0.015 45);
+  --cd: oklch(0.115 0.01 235); --cd2: oklch(0.17 0.015 230);
   --sh: 0 4px 16px oklch(0 0 0 / 0.25);
   --sh-l: 0 12px 40px oklch(0 0 0 / 0.3);
 }
 
-[data-theme="dark"] .topbar,
-[data-theme="dark"] .sidebar {
-  border-bottom-color: transparent;
-}
-
 [data-theme="light"] {
-  --bg: oklch(0.97 0.005 55); --bg2: oklch(0.995 0.002 55);
-  --bg3: oklch(0.93 0.008 50); --bg4: oklch(0.9 0.012 48);
-  --ln: oklch(0.88 0.01 50); --ln2: oklch(0.78 0.015 48);
-  --tx: oklch(0.15 0.01 55); --tx2: oklch(0.45 0.015 50);
-  --tx3: oklch(0.55 0.01 48);
-  --ac: oklch(0.58 0.18 55); --ac2: oklch(0.52 0.2 52);
-  --on-ac: oklch(0.99 0.005 55);
+  --bg: oklch(0.97 0.005 240); --bg2: oklch(0.995 0.002 240);
+  --bg3: oklch(0.93 0.008 235); --bg4: oklch(0.9 0.012 230);
+  --ln: oklch(0.88 0.01 235); --ln2: oklch(0.78 0.015 230);
+  --tx: oklch(0.15 0.01 240); --tx2: oklch(0.45 0.015 235);
+  --tx3: oklch(0.55 0.01 230);
+  --ac: oklch(0.5 0.16 225); --ac2: oklch(0.45 0.18 220);
+  --on-ac: oklch(0.99 0.005 240);
   --ok: oklch(0.5 0.14 150); --ok-bg: oklch(0.88 0.05 150 / 0.3);
   --no: oklch(0.5 0.18 20); --no-bg: oklch(0.88 0.07 20 / 0.2);
   --wa: oklch(0.55 0.12 80); --wa-bg: oklch(0.88 0.05 80 / 0.2);
-  --cd: oklch(0.97 0.003 48); --cd2: oklch(0.88 0.01 45);
+  --cd: oklch(0.97 0.003 235); --cd2: oklch(0.88 0.01 230);
   --sh: 0 4px 16px oklch(0 0 0 / 0.06);
   --sh-l: 0 12px 40px oklch(0 0 0 / 0.1);
 }
