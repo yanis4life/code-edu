@@ -1,10 +1,9 @@
 import { api, getToken } from './api.js';
 import { el, qs, qsa, applyStoredTheme, toggleTheme, timeAgo, toast, debounce } from './ui.js';
-import { playClick } from './audio.js';
 
 applyStoredTheme();
 
-const LANGUAGES = [
+var LANGUAGES = [
   { slug: 'javascript', name: 'JavaScript', color: '#f0db4f', icon: 'fab fa-js' },
   { slug: 'python', name: 'Python', color: '#4b8bbe', icon: 'fab fa-python' },
   { slug: 'html', name: 'HTML', color: '#e34c26', icon: 'fab fa-html5' },
@@ -16,7 +15,7 @@ const LANGUAGES = [
   { slug: 'xml', name: 'XML', color: '#ff6600', icon: 'fas fa-tag' }
 ];
 
-const NAV = [
+var NAV = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/languages', label: 'Courses' },
   { href: '/leaderboard', label: 'Leaderboard' },
@@ -29,19 +28,19 @@ const NAV = [
 ];
 
 function faIcon(name) {
-  const map = {
+  var map = {
     menu: 'bars',
     search: 'search',
     moon: 'moon',
     bell: 'bell',
     close: 'times'
   };
-  const i = document.createElement('i');
-  i.className = `fas fa-${map[name] || name}`;
+  var i = document.createElement('i');
+  i.className = 'fas fa-' + (map[name] || name);
   return i;
 }
 
-export const App = {
+export var App = {
   user: null,
   unread: 0,
   languages: LANGUAGES
@@ -53,7 +52,7 @@ export async function requireLogin() {
     throw new Error('redirecting');
   }
   try {
-    const me = await api.get('/auth/me');
+    var me = await api.get('/auth/me');
     App.user = me.user;
     App.unread = me.unread_notifications;
     return me;
@@ -64,18 +63,17 @@ export async function requireLogin() {
 }
 
 export function renderShell(activePath) {
-  const skip = el('a', { class: 'skip-link', href: '#page-root', text: 'Skip to content' });
+  var skip = el('a', { class: 'skip-link', href: '#page-root', text: 'Skip to content' });
   document.body.prepend(skip);
 
-  const layout = el('div', { class: 'app-layout' });
-
-  const backdrop = el('div', { class: 'sidebar-backdrop' });
-  const sidebar = buildSidebar(activePath);
-  const mqNav = matchMedia('(max-width: 900px)');
-  const mainWrap = el('div', { class: 'main-wrap' });
-  const topbar = buildTopbar();
-  const content = qs('main.content') || (() => {
-    const m = el('main', { class: 'content', id: 'page-root' });
+  var layout = el('div', { class: 'app-layout' });
+  var backdrop = el('div', { class: 'sidebar-backdrop' });
+  var sidebar = buildSidebar(activePath);
+  var mqNav = matchMedia('(max-width: 900px)');
+  var mainWrap = el('div', { class: 'main-wrap' });
+  var topbar = buildTopbar();
+  var content = qs('main.content') || (function() {
+    var m = el('main', { class: 'content', id: 'page-root' });
     document.body.append(m);
     return m;
   })();
@@ -85,76 +83,76 @@ export function renderShell(activePath) {
   document.body.append(backdrop);
   document.body.prepend(layout);
 
-  const menuBtn = qs('.menu-toggle');
+  var menuBtn = qs('.menu-toggle');
   if (menuBtn) {
-    menuBtn.addEventListener('click', () => {
+    menuBtn.addEventListener('click', function() {
       sidebar.classList.toggle('open');
       backdrop.classList.toggle('open');
     });
   }
-  const closeMobileNav = () => {
+  var closeMobileNav = function() {
     sidebar.classList.remove('open');
     backdrop.classList.remove('open');
   };
   backdrop.addEventListener('click', closeMobileNav);
-  document.addEventListener('keydown', e => {
+  document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeMobileNav();
   });
-  mqNav.addEventListener('change', e => {
+  mqNav.addEventListener('change', function(e) {
     if (e.matches) closeMobileNav();
     else {
       sidebar.classList.remove('open');
       backdrop.classList.remove('open');
     }
   });
-  qsa('a.side-link', sidebar).forEach(a => a.addEventListener('click', closeMobileNav));
+  qsa('a.side-link', sidebar).forEach(function(a) { a.addEventListener('click', closeMobileNav); });
 
   startNotificationPolling();
 }
 
 function buildSidebar(activePath) {
-  const sidebar = el('aside', { class: 'sidebar' });
+  var sidebar = el('aside', { class: 'sidebar' });
   sidebar.append(
     el('a', { class: 'sidebar-logo', href: '/dashboard' },
       el('span', { class: 'logo-mark', text: '</>' }),
-      el('span', { text: 'CodeQuest' })
+      el('span', { text: 'CodeEdu' })
     )
   );
 
-  for (const item of NAV) {
+  NAV.forEach(function(item) {
     sidebar.append(
       el('a', {
-        class: `side-link${activePath === item.href ? ' active' : ''}`,
+        class: 'side-link' + (activePath === item.href ? ' active' : ''),
         href: item.href
       }, item.label)
     );
-  }
+  });
 
-  const langSection = el('div', { class: 'side-section' }, el('span', { text: 'Languages' }));
-  const collapseBtn = el('button', { class: 'icon-btn', style: { width: '24px', height: '24px', fontSize: '13px' }, text: '\u2212' });
-  const langBox = el('div', { class: 'side-langs' });
-  collapseBtn.addEventListener('click', () => {
+  var langSection = el('div', { class: 'side-section' }, el('span', { text: 'Languages' }));
+  var collapseBtn = el('button', { class: 'icon-btn', style: { width: '24px', height: '24px', fontSize: '13px' }, text: '\u2212' });
+  var langBox = el('div', { class: 'side-langs' });
+  collapseBtn.addEventListener('click', function() {
     langBox.classList.toggle('collapsed');
     collapseBtn.textContent = langBox.classList.contains('collapsed') ? '+' : '\u2212';
   });
   langSection.append(collapseBtn);
   sidebar.append(langSection);
 
-  for (const lang of LANGUAGES) {
+  LANGUAGES.forEach(function(lang) {
     langBox.append(
-      el('a', { class: 'side-link', href: `/languages#${lang.slug}` },
+      el('a', { class: 'side-link', href: '/languages#' + lang.slug },
         el('span', { class: 'lang-dot', style: { background: lang.color } }),
         el('span', { text: lang.name })
       )
     );
-  }
+  });
   sidebar.append(langBox);
 
-  const footer = el('div', { class: 'sidebar-footer' });
+  var footer = el('div', { class: 'sidebar-footer' });
   footer.append(
     el('a', { class: 'side-link', href: '/profile' },
       el('span', { text: 'Profile & Settings' })),
-    el('a', { class: 'side-link', href: '/', onclick: async e => { e.preventDefault(); await api.logout(); location.href = '/'; } },
+    el('a', { class: 'side-link', href: '/', onclick: async function(e) { e.preventDefault(); await api.logout(); location.href = '/'; } },
       el('span', { text: 'Sign out' }))
   );
   sidebar.append(footer);
@@ -162,68 +160,67 @@ function buildSidebar(activePath) {
 }
 
 function buildTopbar() {
-  const topbar = el('div', { class: 'topbar' });
-
-  const menuBtn = el('button', { class: 'icon-btn menu-toggle mobile-only', title: 'Menu', 'aria-label': 'Menu' });
+  var topbar = el('div', { class: 'topbar' });
+  var menuBtn = el('button', { class: 'icon-btn menu-toggle', title: 'Menu', 'aria-label': 'Menu' });
   menuBtn.append(faIcon('menu'));
   topbar.append(menuBtn);
 
-  const searchWrap = buildSearch();
+  var searchWrap = buildSearch();
   topbar.append(searchWrap);
 
-  const actions = el('div', { class: 'topbar-actions' });
-  const streak = el('span', { class: 'xp-pill streak-flame topbar-stat', title: 'Day streak' });
-  streak.textContent = `${App.user?.streak ?? 0}d streak`;
-  const xpPill = el('span', { class: 'xp-pill topbar-stat' });
-  xpPill.textContent = `${App.user?.xp ?? 0} XP`;
+  var actions = el('div', { class: 'topbar-actions' });
+  var streak = el('span', { class: 'xp-pill streak-flame topbar-stat', title: 'Day streak' });
+  streak.textContent = (App.user ? App.user.streak : 0) + 'd streak';
+  var xpPill = el('span', { class: 'xp-pill topbar-stat' });
+  xpPill.textContent = (App.user ? App.user.xp : 0) + ' XP';
   actions.append(streak, xpPill);
 
-  const themeBtn = el('button', { class: 'icon-btn', title: 'Toggle theme', 'aria-label': 'Toggle theme' });
+  var themeBtn = el('button', { class: 'icon-btn', title: 'Toggle theme', 'aria-label': 'Toggle theme' });
   themeBtn.append(faIcon('moon'));
-  themeBtn.addEventListener('click', () => toggleTheme());
-  const bell = el('button', { class: 'icon-btn', title: 'Notifications', 'aria-label': 'Notifications' });
+  themeBtn.addEventListener('click', function() { toggleTheme(); });
+  var bell = el('button', { class: 'icon-btn', title: 'Notifications', 'aria-label': 'Notifications' });
   bell.append(faIcon('bell'));
-  const badgeDot = el('span', { class: 'badge-dot', text: String(App.unread || ''), style: { display: App.unread ? 'grid' : 'none' } });
+  var badgeDot = el('span', { class: 'badge-dot', text: String(App.unread || ''), style: { display: App.unread ? 'grid' : 'none' } });
   bell.append(badgeDot);
 
-  const notifPanel = el('div', { class: 'notifications-panel' });
-  bell.addEventListener('click', async () => {
+  var notifPanel = el('div', { class: 'notifications-panel' });
+  bell.addEventListener('click', async function() {
     notifPanel.classList.toggle('open');
     if (notifPanel.classList.contains('open')) {
       notifPanel.innerHTML = '';
       notifPanel.append(el('div', { class: 'muted small', style: { padding: '12px 16px' }, text: 'Loading...' }));
       try {
-        const data = await api.get('/notifications');
+        var data = await api.get('/notifications');
         notifPanel.innerHTML = '';
         if (!data.notifications.length) {
           notifPanel.append(el('div', { class: 'muted small', style: { padding: '16px' }, text: 'No notifications yet.' }));
         }
-        for (const n of data.notifications) {
+        data.notifications.forEach(function(n) {
           notifPanel.append(
-            el('div', { class: `notif-item${n.read_at ? '' : ' unread'}` },
+            el('div', { class: 'notif-item' + (n.read_at ? '' : ' unread') },
               el('div', { class: 'notif-title', text: n.title }),
               n.body ? el('div', { class: 'notif-body', text: n.body }) : null,
               el('div', { class: 'notif-time', text: timeAgo(n.created_at) })
             )
           );
-        }
-        await api.post('/notifications/read').catch(() => {});
+        });
+        await api.post('/notifications/read').catch(function() {});
         badgeDot.style.display = 'none';
         App.unread = 0;
-      } catch {
+      } catch (err) {
         notifPanel.innerHTML = '';
         notifPanel.append(el('div', { class: 'muted small', style: { padding: '16px' }, text: 'Could not load notifications.' }));
       }
     }
   });
 
-  document.addEventListener('click', e => {
+  document.addEventListener('click', function(e) {
     if (!notifPanel.contains(e.target) && e.target !== bell) notifPanel.classList.remove('open');
   });
 
-  const avatarImg = el('img', { class: 'avatar', alt: 'Your avatar', src: App.user?.avatar_url || fallbackAvatar(App.user?.username) });
+  var avatarImg = el('img', { class: 'avatar', alt: 'Your avatar', src: App.user ? App.user.avatar_url || fallbackAvatar(App.user.username) : fallbackAvatar() });
   avatarImg.style.cursor = 'pointer';
-  avatarImg.addEventListener('click', () => { location.href = '/profile'; });
+  avatarImg.addEventListener('click', function() { location.href = '/profile'; });
   actions.append(themeBtn, bell, avatarImg);
   topbar.append(actions);
   topbar.append(notifPanel);
@@ -231,53 +228,54 @@ function buildTopbar() {
 }
 
 export function fallbackAvatar(username) {
-  const initial = encodeURIComponent((username || '?')[0].toUpperCase());
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" rx="36" fill="#241d16"/><text x="36" y="47" font-family="system-ui" font-size="30" font-weight="700" fill="#b3a894" text-anchor="middle">' + initial + '</text></svg>';
+  var initial = encodeURIComponent((username || '?')[0].toUpperCase());
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" rx="36" fill="#241d16"/><text x="36" y="47" font-family="system-ui" font-size="30" font-weight="700" fill="#b3a894" text-anchor="middle">' + initial + '</text></svg>';
   return 'data:image/svg+xml;utf8,' + svg;
 }
 
 function buildSearch() {
-  const wrap = el('div', { class: 'search-box' });
-  const input = el('input', { type: 'search', placeholder: 'Search lessons, users, snippets...', autocomplete: 'off' });
-  const icon = el('span', { class: 'search-icon' });
+  var wrap = el('div', { class: 'search-box' });
+  var input = el('input', { type: 'search', placeholder: 'Search lessons, users, snippets...', autocomplete: 'off' });
+  var icon = el('span', { class: 'search-icon' });
   icon.append(faIcon('search'));
-  const results = el('div', { class: 'search-results' });
+  var results = el('div', { class: 'search-results' });
   wrap.append(icon, input, results);
 
-  const runSearch = debounce(async () => {
-    const q = input.value.trim();
+  var runSearch = debounce(async function() {
+    var q = input.value.trim();
     if (q.length < 2) {
       results.classList.remove('open');
       return;
     }
     try {
-      const data = await api.get(`/search?q=${encodeURIComponent(q)}`);
+      var data = await api.get('/search?q=' + encodeURIComponent(q));
       results.innerHTML = '';
-      const groups = [
-        ['Lessons', data.lessons.map(l => ({ label: `${l.title}`, sub: l.language, href: `/lesson?id=${l.id}` }))],
-        ['Users', data.users.map(u => ({ label: u.username, sub: `${u.xp} XP`, href: `/profile?u=${encodeURIComponent(u.username)}` }))],
-        ['Snippets', data.snippets.map(s => ({ label: s.title, sub: s.language, href: `/snippets#snippet-${s.id}` }))],
-        ['Challenges', data.challenges.map(ch => ({ label: ch.prompt.slice(0, 70), sub: ch.language, href: `/lesson?id=${ch.lesson_id ?? ''}` }))]
+      var groups = [
+        ['Lessons', data.lessons.map(function(l) { return { label: l.title, sub: l.language, href: '/lesson?id=' + l.id }; })],
+        ['Users', data.users.map(function(u) { return { label: u.username, sub: u.xp + ' XP', href: '/profile?u=' + encodeURIComponent(u.username) }; })],
+        ['Snippets', data.snippets.map(function(s) { return { label: s.title, sub: s.language, href: '/snippets#snippet-' + s.id }; })],
+        ['Challenges', data.challenges.map(function(ch) { return { label: ch.prompt.slice(0, 70), sub: ch.language, href: '/lesson?id=' + (ch.lesson_id || '') }; })]
       ];
-      let any = false;
-      for (const [title, items] of groups) {
-        if (!items.length) continue;
+      var any = false;
+      groups.forEach(function(group) {
+        var title = group[0], items = group[1];
+        if (!items.length) return;
         any = true;
         results.append(el('div', { class: 'search-group', text: title }));
-        for (const item of items) {
+        items.forEach(function(item) {
           results.append(
             el('a', { class: 'search-item', href: item.href },
               el('div', {}, el('strong', { text: item.label }), el('span', { class: 'tag', style: { marginLeft: '8px' }, text: item.sub })))
           );
-        }
-      }
+        });
+      });
       if (!any) results.append(el('div', { class: 'muted small', style: { padding: '14px' }, text: 'No matches.' }));
       results.classList.add('open');
-    } catch {}
+    } catch (err) {}
   }, 280);
 
   input.addEventListener('input', runSearch);
-  document.addEventListener('click', e => {
+  document.addEventListener('click', function(e) {
     if (!wrap.contains(e.target)) results.classList.remove('open');
   });
   return wrap;
@@ -286,29 +284,16 @@ function buildSearch() {
 function startNotificationPolling() {
   if (!window.EventSource || !getToken()) return;
   try {
-    const es = new EventSource('/api/v1/events');
-    es.addEventListener('notification', e => {
+    var es = new EventSource('/api/v1/events');
+    es.addEventListener('notification', function(e) {
       try {
-        const n = JSON.parse(e.data);
-        toast(`${n.title}`, 'info');
-      } catch {}
+        var n = JSON.parse(e.data);
+        toast(n.title, 'info');
+      } catch (err) {}
     });
-    es.onerror = () => {
+    es.onerror = function() {
       es.close();
       setTimeout(startNotificationPolling, 15000);
     };
-  } catch {}
-}
-
-export function initLandingPage() {
-  const chips = qs('.lang-chips');
-  if (!chips) return;
-  LANGUAGES.forEach((lang, i) => {
-    chips.append(
-      el('span', {
-        class: 'lang-chip',
-        style: { animationDelay: `${i * 60}ms` }
-      }, el('i', { class: lang.icon, style: { color: lang.color, marginRight: '8px', width: '20px', textAlign: 'center' } }), lang.name)
-    );
-  });
+  } catch (err) {}
 }

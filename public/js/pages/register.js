@@ -3,17 +3,17 @@ import { applyStoredTheme } from '../ui.js';
 
 applyStoredTheme();
 
-const form = document.getElementById('register-form');
-const errBox = document.getElementById('error');
-const submitBtn = form.querySelector('button[type=submit]');
+var form = document.getElementById('register-form');
+var errBox = document.getElementById('error');
+var submitBtn = form.querySelector('button[type=submit]');
 
-form.addEventListener('submit', async e => {
+form.addEventListener('submit', async function(e) {
   e.preventDefault();
   errBox.hidden = true;
 
-  const username = document.getElementById('username').value.trim();
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
+  var username = document.getElementById('username').value.trim();
+  var email = document.getElementById('email').value.trim();
+  var password = document.getElementById('password').value;
 
   if (username.length < 3) {
     errBox.textContent = 'Username must be at least 3 characters.';

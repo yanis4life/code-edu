@@ -3,11 +3,11 @@ import { applyStoredTheme } from '../ui.js';
 
 applyStoredTheme();
 
-const form = document.getElementById('login-form');
-const errBox = document.getElementById('error');
-const submitBtn = form.querySelector('button[type=submit]');
+var form = document.getElementById('login-form');
+var errBox = document.getElementById('error');
+var submitBtn = form.querySelector('button[type=submit]');
 
-form.addEventListener('submit', async e => {
+form.addEventListener('submit', async function(e) {
   e.preventDefault();
   errBox.hidden = true;
   submitBtn.disabled = true;

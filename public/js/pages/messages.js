@@ -1,182 +1,101 @@
 import { requireLogin, renderShell, App, fallbackAvatar } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast } from '../ui.js';
-
-let activeThread = null;
+import { el, qs, toast, timeAgo } from '../ui.js';
 
 async function init() {
   await requireLogin();
   renderShell('/messages');
-  const root = qs('#page-root');
-
+  var root = qs('#page-root');
   root.append(
     el('div', { class: 'page-head' },
       el('div', {},
         el('h1', { class: 'page-title', text: 'Messages' }),
-        el('p', { class: 'page-sub', text: 'Private chats with friends and rivals.' })))
+        el('p', { class: 'page-sub', text: 'Talk to other coders.' }))
+    )
   );
 
-  const layout = el('div', { class: 'chat-layout' });
-  const threadList = el('div', { class: 'thread-list', id: 'thread-list' });
-  const chatPane = el('div', { class: 'chat-pane' });
-  const isNarrow = () => matchMedia('(max-width: 760px)').matches;
+  var chatLayout = el('div', { class: 'chat-layout' });
+  var threadList = el('div', { class: 'thread-list', id: 'thread-list' });
+  var chatPane = el('div', { class: 'chat-pane', id: 'chat-pane' });
 
-  const backBtn = el('button', { class: 'btn btn-sm btn-ghost chat-back', text: '< Threads' });
-  backBtn.addEventListener('click', () => threadList.classList.remove('hidden'));
-  const chatHead = el('div', { class: 'chat-head' }, backBtn);
+  chatLayout.append(threadList, chatPane);
+  root.append(chatLayout);
 
-  chatPane.append(
-    chatHead,
-    el('div', { class: 'chat-scroll', id: 'chat-scroll' },
-      el('p', { class: 'muted', style: { margin: 'auto', textAlign: 'center' }, text: 'Select a conversation or start a new one.' })),
-    buildComposer()
-  );
+  var backBtn = el('button', { class: 'btn btn-ghost btn-sm chat-head', text: 'Back to threads', onclick: function() {
+    threadList.style.display = 'block';
+    chatPane.innerHTML = '';
+  }});
+  chatPane.append(backBtn);
 
-  layout.append(threadList, chatPane);
-  root.append(layout);
-
-  await loadThreads();
-}
-
-function buildComposer() {
-  const input = el('input', { type: 'text', placeholder: 'Type a message...', maxlength: '4000' });
-  const attachBtn = el('button', { class: 'icon-btn', title: 'Attach file (max 20MB)', text: '\u{1F4CE}' });
-  attachBtn.textContent = '\u221F';
-  const sendBtn = el('button', { class: 'btn btn-primary btn-sm', text: 'Send' });
-  const fileInput = el('input', { type: 'file', style: { display: 'none' }, accept: '.pdf,.txt,.md,.png,.jpg,.jpeg,.webp,.zip,.gz' });
-  let pendingAttachment = null;
-
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    if (file.size > 20 * 1024 * 1024) {
-      toast('Attachments are limited to 20MB.', 'error');
-      return;
-    }
-    try {
-      attachBtn.disabled = true;
-      const res = await api.upload('/uploads?kind=attachment', file, file.name, file.type || 'application/octet-stream');
-      pendingAttachment = res;
-      toast(`Attached ${file.name}`, 'success');
-      input.focus();
-    } catch (err) {
-      toast(err.message, 'error');
-    } finally {
-      attachBtn.disabled = false;
-      fileInput.value = '';
-    }
-  });
-  attachBtn.addEventListener('click', () => fileInput.click());
-
-  async function send() {
-    const body = input.value.trim();
-    if (!body && !pendingAttachment) return;
-    if (!activeThread) {
-      toast('Open a conversation first.', 'warning');
-      return;
-    }
-    try {
-      sendBtn.disabled = true;
-      await api.post('/messages', {
-        to: activeThread,
-        body: body || '(attachment)',
-        attachment_key: pendingAttachment?.key
-      });
-      input.value = '';
-      pendingAttachment = null;
-      await loadThreadMessages(activeThread);
-      await loadThreads();
-    } catch (err) {
-      toast(err.message, 'error');
-    } finally {
-      sendBtn.disabled = false;
-    }
-  }
-
-  sendBtn.addEventListener('click', send);
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      send();
-    }
-  });
-
-  const bar = el('div', { class: 'chat-input' });
-  bar.append(attachBtn, input, sendBtn, fileInput);
-  return bar;
-}
-
-async function loadThreads() {
-  const list = qs('#thread-list');
-  list.innerHTML = '';
   try {
-    const data = await api.get('/messages/threads');
-    if (!data.threads.length) {
-      list.append(el('p', { class: 'muted small', style: { padding: '14px' }, text: 'No conversations yet.' }));
+    var data = await api.get('/messages/threads');
+    if (!data.threads || !data.threads.length) {
+      threadList.append(el('div', { class: 'muted small', style: { padding: '16px' }, text: 'No messages yet. Start a conversation!' }));
+      return;
     }
-    for (const t of data.threads) {
-      const item = el('div', { class: `thread-item${activeThread === t.username ? ' active' : ''}` },
-        el('img', { class: 'avatar avatar-sm', src: t.avatar_url || fallbackAvatar(t.username), alt: '' }),
+    data.threads.forEach(function(t) {
+      var item = el('div', { class: 'thread-item' },
+        el('span', { class: 'avatar-sm', style: { background: 'var(--avatar-bg)' }, text: (t.username || '?')[0].toUpperCase() }),
         el('div', { style: { flex: 1, minWidth: 0 } },
-          el('strong', { class: 'small' }, t.username, t.unread ? el('span', { class: 'badge-dot', style: { position: 'static', display: 'inline-grid', marginLeft: '8px' }, text: String(t.unread) }) : null),
-          el('div', { class: 'muted small', style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, text: `${t.from_me ? 'You: ' : ''}${t.last_message}` }))
+          el('strong', { class: 'small', text: t.username }),
+          el('div', { class: 'muted small', style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, text: t.last_message || '' })),
+        el('span', { class: 'muted small', text: timeAgo(t.last_message_at || new Date().toISOString()) })
       );
-      item.addEventListener('click', () => {
-        activeThread = t.username;
-        [...list.children].forEach(x => x.classList.remove('active'));
-        item.classList.add('active');
-        if (isNarrow()) list.classList.add('hidden');
-        loadThreadMessages(t.username);
+      item.addEventListener('click', function() {
+        openThread(t.username, chatPane, threadList, backBtn);
       });
-      list.append(item);
-    }
-
-    const newChat = el('button', { class: 'btn btn-sm', style: { margin: '12px', width: 'calc(100% - 24px)' }, text: '+ New conversation' });
-    newChat.addEventListener('click', () => promptNewConversation());
-    list.append(newChat);
+      threadList.append(item);
+    });
   } catch (err) {
-    list.append(el('p', { class: 'muted small', style: { padding: '14px' }, text: err.message }));
+    threadList.append(el('div', { class: 'muted small', style: { padding: '16px' }, text: 'Could not load messages.' }));
   }
 }
 
-function promptNewConversation() {
-  import('../ui.js').then(({ openModal }) => {
-    openModal('Start conversation', inner => {
-      const usernameInput = el('input', { type: 'text', placeholder: 'Username', maxlength: '24' });
-      const goBtn = el('button', { class: 'btn btn-primary', style: { width: '100%', marginTop: '10px' }, text: 'Open chat' });
-      goBtn.addEventListener('click', async () => {
-        try {
-          await api.post('/messages', { to: usernameInput.value.trim(), body: 'Hi!' });
-          activeThread = usernameInput.value.trim();
-          await loadThreads();
-          await loadThreadMessages(activeThread);
-          document.querySelector('.modal-backdrop')?.remove();
-        } catch (err) {
-          toast(err.message, 'error');
-        }
-      });
-      inner.append(usernameInput, goBtn);
-    });
-  });
-}
+async function openThread(username, chatPane, threadList, backBtn) {
+  if (window.innerWidth < 768) {
+    threadList.style.display = 'none';
+  }
+  backBtn.style.display = 'block';
+  chatPane.innerHTML = '';
+  chatPane.append(backBtn);
 
-async function loadThreadMessages(username) {
-  const scroll = qs('#chat-scroll');
+  var scroll = el('div', { class: 'chat-scroll', id: 'chat-scroll' });
+  chatPane.append(scroll);
+
+  var inputBar = el('div', { class: 'chat-input' },
+    el('input', { id: 'chat-input-field', type: 'text', placeholder: 'Type a message...' }),
+    el('button', { class: 'btn btn-primary btn-sm', text: 'Send', id: 'chat-send-btn' })
+  );
+  chatPane.append(inputBar);
+
   try {
-    const data = await api.get(`/messages/thread/${encodeURIComponent(username)}`);
-    scroll.innerHTML = '';
-    scroll.append(el('h3', { class: 'small muted', style: { textAlign: 'center' }, text: data.with.username }));
-    for (const m of data.messages) {
+    var data = await api.get('/messages/thread/' + encodeURIComponent(username));
+    (data.messages || []).forEach(function(m) {
       scroll.append(
-        el('div', { class: `bubble ${m.from_me ? 'me' : 'them'}` },
-          m.body,
-          m.attachment_url ? el('a', { href: m.attachment_url, target: '_blank', rel: 'noopener', style: { display: 'block', fontSize: '13px' }, text: `[attachment] ${m.attachment_name || 'download'}` }) : null)
+        el('div', { class: 'bubble ' + (m.is_me ? 'me' : 'them') },
+          el('span', { text: m.content }),
+          el('div', { class: 'muted small', style: { fontSize: '0.7rem', marginTop: '4px', opacity: '0.7' }, text: timeAgo(m.created_at) }))
       );
-    }
+    });
     scroll.scrollTop = scroll.scrollHeight;
   } catch (err) {
-    toast(err.message, 'error');
+    scroll.append(el('p', { class: 'muted small', text: 'Could not load messages.' }));
   }
+
+  qs('#chat-send-btn').addEventListener('click', async function() {
+    var input = qs('#chat-input-field');
+    var text = input.value.trim();
+    if (!text) return;
+    try {
+      await api.post('/messages', { recipient: username, content: text });
+      input.value = '';
+      location.reload();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  qs('#chat-input-field').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') qs('#chat-send-btn').click();
+  });
 }
 
-init().catch(() => {});
+init().catch(function() {});

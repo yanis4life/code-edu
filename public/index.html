@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CodeEdu — Master 9 Languages, 150 Levels Each</title>
+  <title>CodeEdu — Master 9 Programming Languages</title>
   <meta name="description" content="From Hello World to real coding. 150 levels per language across 9 programming languages. Free, in-browser, gamified learning.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/css/codedu.css">
   <style>
-    /* ─── Landing-specific animations inspired by index.html ─── */
     .hero-title .accent-text {
       color: var(--ac);
       font-style: italic;
@@ -28,17 +27,6 @@
     .hero-title .line-inner:nth-child(1) { animation-delay: 0.15s; }
     .hero-title .line-inner:nth-child(2) { animation-delay: 0.3s; }
     .hero-title .line-inner:nth-child(3) { animation-delay: 0.45s; }
-    @keyframes slideUp { to { transform: translateY(0); } }
-    .typing-cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1.1em;
-      background: var(--ac);
-      margin-left: 4px;
-      vertical-align: text-bottom;
-      animation: blink 1s step-end infinite;
-    }
-    @keyframes blink { 50% { opacity: 0; } }
     .marquee-section {
       padding: 2rem 0;
       border-top: 1px solid var(--ln);
@@ -71,10 +59,6 @@
       background: var(--ac);
       border-radius: 50%;
       flex-shrink: 0;
-    }
-    @keyframes marquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
     }
     .section-number {
       font-family: var(--font-mono);
@@ -114,11 +98,20 @@
       font-weight: 800;
       font-family: var(--font-mono);
     }
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#start">Skip to content</a>
-
   <header class="topbar" style="border-bottom-color:transparent;background:var(--bg);">
     <a class="sidebar-logo" href="/" style="margin:0;">
       <span class="logo-mark">&lt;/&gt;</span>
@@ -132,21 +125,19 @@
       </button>
     </div>
   </header>
-
-  <!-- ═══ HERO SECTION ═══ -->
   <section class="landing-hero" id="start">
     <div>
-      <p class="eyebrow">1,350 levels · 9 languages · free forever</p>
+      <p class="eyebrow">1,350 levels across 9 languages</p>
       <h1 class="hero-title">
         <span class="line"><span class="line-inner">From <span class="accent-text">Hello World</span></span></span>
         <span class="line"><span class="line-inner">to real coding</span></span>
       </h1>
       <p class="hero-sub">
-        150 levels per language. Start at Level 0 with zero experience, climb through syntax, logic, data structures, and finally build real projects. All in your browser, all free.
+        150 levels per language. Start at Level 0 with zero experience, climb through syntax, logic, data structures, and finally build real projects. All in your browser.
       </p>
       <div class="hero-ctas">
         <a class="btn btn-primary btn-lg" href="/register">Start your journey</a>
-        <a class="btn btn-ghost btn-lg" href="/login">I already have an account</a>
+        <a class="btn btn-ghost btn-lg" href="/login">I have an account</a>
       </div>
       <div class="landing-languages" id="lang-grid"></div>
       <div class="stat-band">
@@ -157,8 +148,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ═══ MARQUEE ═══ -->
   <div class="marquee-section">
     <div class="marquee-track" id="marquee-track">
       <div class="marquee-item">JavaScript</div>
@@ -181,8 +170,6 @@
       <div class="marquee-item">XML</div>
     </div>
   </div>
-
-  <!-- ═══ HOW IT WORKS ═══ -->
   <section class="section-pad">
     <div class="section-header reveal">
       <div>
@@ -195,7 +182,7 @@
       <div class="card hoverable reveal reveal-delay-1">
         <div style="font-size:2rem;margin-bottom:var(--space-2);"><i class="fas fa-seedling"></i></div>
         <h3>Start at Level 0</h3>
-        <p class="muted small">No experience? Perfect. Level 0 teaches you to print Hello World. Every step is gentle.</p>
+        <p class="muted small">No experience needed. Level 0 teaches you to print Hello World. Every step is guided.</p>
       </div>
       <div class="card hoverable reveal reveal-delay-2">
         <div style="font-size:2rem;margin-bottom:var(--space-2);"><i class="fas fa-chart-line"></i></div>
@@ -220,12 +207,10 @@
       <div class="card hoverable reveal reveal-delay-3">
         <div style="font-size:2rem;margin-bottom:var(--space-2);"><i class="fas fa-file-pdf"></i></div>
         <h3>Export Your Progress</h3>
-        <p class="muted small">Generate a polished PDF resume of everything you have mastered. Share it with employers.</p>
+        <p class="muted small">Generate a PDF resume of everything you have mastered. Share it with employers.</p>
       </div>
     </div>
   </section>
-
-  <!-- ═══ PATH TO MASTERY ═══ -->
   <section class="section-pad" style="text-align:center;">
     <div class="section-header reveal" style="text-align:left;">
       <div>
@@ -237,33 +222,31 @@
     <div class="path-grid reveal reveal-delay-1">
       <div class="path-card" style="border-color:var(--ok);">
         <div class="path-value" style="color:var(--ok);">0-20</div>
-        <div class="stat-label"><i class="fas fa-leaf"></i> Beginner</div>
+        <div class="stat-label">Beginner</div>
         <p class="small muted" style="margin:var(--space-2) 0 0;">Variables, print, strings, numbers, basic input</p>
       </div>
       <div class="path-card" style="border-color:var(--ac);">
         <div class="path-value" style="color:var(--ac);">21-50</div>
-        <div class="stat-label"><i class="fas fa-book"></i> Fundamentals</div>
+        <div class="stat-label">Fundamentals</div>
         <p class="small muted" style="margin:var(--space-2) 0 0;">Loops, conditionals, arrays, functions, scope</p>
       </div>
       <div class="path-card" style="border-color:var(--wa);">
         <div class="path-value" style="color:var(--wa);">51-80</div>
-        <div class="stat-label"><i class="fas fa-cogs"></i> Intermediate</div>
+        <div class="stat-label">Intermediate</div>
         <p class="small muted" style="margin:var(--space-2) 0 0;">Objects, recursion, error handling, data structures</p>
       </div>
       <div class="path-card" style="border-color:var(--no);">
         <div class="path-value" style="color:var(--no);">81-120</div>
-        <div class="stat-label"><i class="fas fa-fire"></i> Advanced</div>
+        <div class="stat-label">Advanced</div>
         <p class="small muted" style="margin:var(--space-2) 0 0;">Algorithms, async, APIs, OOP, design patterns</p>
       </div>
       <div class="path-card" style="border-color:var(--ac3);">
         <div class="path-value" style="color:var(--ac3);">121-150</div>
-        <div class="stat-label"><i class="fas fa-rocket"></i> Mastery</div>
+        <div class="stat-label">Mastery</div>
         <p class="small muted" style="margin:var(--space-2) 0 0;">Real projects, full-stack, optimization, deployment</p>
       </div>
     </div>
   </section>
-
-  <!-- ═══ CTA ROW ═══ -->
   <section class="section-pad">
     <div class="landing-cta-row reveal">
       <div class="landing-cta-card">
@@ -280,8 +263,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ═══ FAQ ═══ -->
   <section class="section-pad">
     <div class="section-header reveal">
       <div>
@@ -297,11 +278,11 @@
       </details>
       <details class="reveal reveal-delay-2">
         <summary>Do I need to install anything?</summary>
-        <p>No. Everything runs in the browser. The code editor, live preview, duels all client-side, no downloads.</p>
+        <p>No. Everything runs in the browser. The code editor, live preview, duels all work client-side, no downloads.</p>
       </details>
       <details class="reveal reveal-delay-3">
         <summary>What does Level 0 mean?</summary>
-        <p>Level 0 is the absolute starting point. You write your first line of code typically Hello, World! with full guidance. No prior knowledge assumed.</p>
+        <p>Level 0 is the absolute starting point. You write your first line of code with full guidance. No prior knowledge assumed.</p>
       </details>
       <details class="reveal reveal-delay-1">
         <summary>How many levels per language?</summary>
@@ -317,13 +298,11 @@
       </details>
     </div>
   </section>
-
   <footer class="app-footer">
-    CodeEdu — Learn to code, one level at a time. From Hello World to real coding.
+    CodeEdu — Learn to code, one level at a time.
   </footer>
-
   <script>
-    const L = [
+    var L = [
       { n: 'JavaScript', c: '#f0db4f', i: 'fab fa-js' },
       { n: 'Python', c: '#4b8bbe', i: 'fab fa-python' },
       { n: 'HTML', c: '#e34c26', i: 'fab fa-html5' },
@@ -334,38 +313,34 @@
       { n: 'Kotlin', c: '#7f52ff', i: 'fas fa-code' },
       { n: 'XML', c: '#ff6600', i: 'fas fa-tag' }
     ];
-    const g = document.getElementById('lang-grid');
-    L.forEach(l => {
-      const a = document.createElement('a');
+    var g = document.getElementById('lang-grid');
+    L.forEach(function(l) {
+      var a = document.createElement('a');
       a.className = 'landing-lang-card';
       a.href = '/register';
       a.innerHTML = '<i class="' + l.i + '" style="color:' + l.c + ';width:20px;text-align:center;"></i> ' + l.n + ' <span style="margin-left:auto;font-size:0.7em;opacity:0.6;">150 lvls</span>';
       g.append(a);
     });
-
-    // Theme toggle
     (function() {
-      const t = localStorage.getItem('code-edu-theme') || 'dark';
+      var t = localStorage.getItem('code-edu-theme') || 'dark';
       document.documentElement.dataset.theme = t;
       document.getElementById('theme-btn').onclick = function() {
-        const c = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        var c = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = c;
         localStorage.setItem('code-edu-theme', c);
       };
     })();
-
-    // Scroll reveal
     (function() {
-      const revealEls = document.querySelectorAll('.reveal');
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
+      var revealEls = document.querySelectorAll('.reveal');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
           if (entry.isIntersecting) {
             entry.target.classList.add('visible');
             observer.unobserve(entry.target);
           }
         });
       }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-      revealEls.forEach(el => observer.observe(el));
+      revealEls.forEach(function(el) { observer.observe(el); });
     })();
   </script>
 </body>

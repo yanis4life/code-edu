@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in — CodeEdu</title>
-  <meta name="description" content="Sign in to continue your coding journey.">
+  <meta name="description" content="Sign in to continue your coding journey on CodeEdu.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +23,6 @@
       </button>
     </div>
   </header>
-
   <div class="auth-wrap">
     <div class="auth-card">
       <div style="text-align:center;margin-bottom:var(--space-6);">
@@ -56,13 +55,12 @@
       </div>
     </div>
   </div>
-
   <script>
     (function() {
-      const t = localStorage.getItem('code-edu-theme') || 'dark';
+      var t = localStorage.getItem('code-edu-theme') || 'dark';
       document.documentElement.dataset.theme = t;
       document.getElementById('theme-btn').onclick = function() {
-        const c = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        var c = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = c;
         localStorage.setItem('code-edu-theme', c);
       };
