@@ -3592,3 +3592,4 @@ INSERT INTO challenges (lesson_id,type,prompt,payload_json,solution_json,tests_j
 INSERT INTO lessons (language,level_num,title,theory,example_code) VALUES ('xml',150,'WS-Addressing','Advanced WS-Addressing concepts for XML.','<!-- WS-Addressing -->
 <element>WS-Addressing</element>');
 INSERT INTO challenges (lesson_id,type,prompt,payload_json,solution_json,tests_json,hint,hint_cost,xp_reward) VALUES ((SELECT id FROM lessons WHERE language='xml' AND level_num=150),'order','Arrange the code in the correct order.','{"items":["selector {","  property: value;","}"]}','{"order":[0,1,2]}','[]','Start with the selector.',25,50);
+
