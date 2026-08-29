@@ -72,7 +72,6 @@ export function renderShell(activePath) {
   const backdrop = el('div', { class: 'sidebar-backdrop' });
   const sidebar = buildSidebar(activePath);
   const mqNav = matchMedia('(max-width: 900px)');
-  if (mqNav.matches) sidebar.classList.remove('open');
   const mainWrap = el('div', { class: 'main-wrap' });
   const topbar = buildTopbar();
   const content = qs('main.content') || (() => {
@@ -86,10 +85,6 @@ export function renderShell(activePath) {
   document.body.append(backdrop);
   document.body.prepend(layout);
 
-  const closeMobileNav = () => {
-    sidebar.classList.remove('open');
-    backdrop.classList.remove('open');
-  };
   const menuBtn = qs('.menu-toggle');
   if (menuBtn) {
     menuBtn.addEventListener('click', () => {
@@ -97,6 +92,10 @@ export function renderShell(activePath) {
       backdrop.classList.toggle('open');
     });
   }
+  const closeMobileNav = () => {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('open');
+  };
   backdrop.addEventListener('click', closeMobileNav);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeMobileNav();
@@ -104,7 +103,7 @@ export function renderShell(activePath) {
   mqNav.addEventListener('change', e => {
     if (e.matches) closeMobileNav();
     else {
-      sidebar.classList.add('open');
+      sidebar.classList.remove('open');
       backdrop.classList.remove('open');
     }
   });
