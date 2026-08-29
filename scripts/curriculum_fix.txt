@@ -1,0 +1,9 @@
+function buildCurriculum(lang, levels) {
+  return { language: lang, lessons: levels.map((l, i) => {
+    const level = i + 1;
+    const tier = level <= 30 ? 0 : level <= 60 ? 1 : level <= 90 ? 2 : level <= 120 ? 3 : 4;
+    const xp = 10 + (tier * 10);
+    const hintCost = 5 + (tier * 5);
+    return { level, title: l[0], theory: l[1], example: l[2], challenge: { type: l[3], prompt: l[4], payload: l[5], solution: l[6], tests: l[7], hint: l[8], hintCost, xpReward: xp } };
+  })};
+}

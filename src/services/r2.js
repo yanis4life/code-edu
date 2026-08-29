@@ -43,7 +43,7 @@ export async function signedUrl(env, key, expiresSeconds = 300) {
       expires: Math.min(expiresSeconds, 604800)
     });
   }
-  return `/files/${key}?token=${await signJwt({ key }, env.JWT_SECRET, expires, 'code-edu-file')}`;
+  return `/files/${key}?token=${await signJwt({ key }, env.JWT_SECRET, expiresSeconds, 'code-edu-file')}`;
 }
 
 export async function verifyFileToken(env, key, token) {

@@ -1,16 +1,30 @@
 :root {
-  --palette-type: complementary;
-  --base-color: #e8821e;
-  --color-1: #e8821e;
-  --color-2: #d5771b;
-  --color-3: #c26d19;
-  --color-4: #b06216;
-  --color-5: #9d5814;
-  --color-6: #8b4e12;
-  --color-7: #78430f;
-  --color-8: #66390d;
-  --color-9: #532e0a;
-  --color-comp-1: #1e83e8;
-  --color-comp-2: #1b76d5;
-  --color-comp-3: #1969c2;
+  /* ─── New Color Palette: Deep Forest + Warm Ochre ─── */
+  --color-primary: #0D7377;
+  --color-primary-2: #0B5E62;
+  --color-primary-3: #0F8A8F;
+  --color-secondary: #C0654A;
+  --color-secondary-2: #A8573F;
+  --color-secondary-3: #D4785E;
+  --color-accent: #D4A853;
+  --color-accent-2: #C49A48;
+  
+  --color-bg-light: #F8F6F3;
+  --color-bg-dark: #0F0F0F;
+  --color-surface-light: #FFFFFF;
+  --color-surface-dark: #1A1A1A;
+  
+  --color-text-light: #1A1A1A;
+  --color-text-dark: #F0EFED;
+  --color-text-muted-light: #8A8884;
+  --color-text-muted-dark: #7A7875;
+  
+  --color-border-light: #E6E4DF;
+  --color-border-dark: #2A2A2A;
+  
+  --color-success: #2D8A6E;
+  --color-error: #B84A4A;
+  --color-warning: #C49A48;
+  
+  --glow-primary: 0 0 24px rgba(13,115,119,0.15);
 }
