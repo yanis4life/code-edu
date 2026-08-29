@@ -48,52 +48,11 @@ add('kotlin', LESSONS_KT); add('kotlin', LESSONS_KT2); add('kotlin', LESSONS_KOT
 add('xml', LESSONS_XML); add('xml', LESSONS_XML2); add('xml', LESSONS_XML3);
 
 const FULL = Object.entries(byLang)
-  .map(([language, lessons]) => ({
-    language,
-    lessons: (() => {
-      const diff = { 'mcq': 1, 'output': 2, 'order': 3, 'complete': 4, 'fix': 5 };
-      const tierSize = 10;
-      const byType = {};
-      for (const l of lessons) {
-        const d = diff[l.challenge.type] || 3;
-        if (!byType[d]) byType[d] = [];
-        byType[d].push(l);
-      }
-      for (const t of Object.keys(byType)) {
-        byType[t].sort((a, b) => a.level - b.level);
-      }
-      const tiers = [
-        [1, 1, 1, 1, 1, 2, 2, 2, 2, 2],
-        [1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
-        [2, 2, 2, 3, 3, 3, 3, 4, 4, 4],
-        [2, 3, 3, 3, 4, 4, 4, 4, 5, 5],
-        [3, 3, 4, 4, 4, 5, 5, 5, 5, 5],
-        [4, 4, 4, 5, 5, 5, 5, 5, 5, 5],
-        [4, 5, 5, 5, 5, 5, 5, 5, 5, 5],
-        [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
-        [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
-        [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
-      ];
-      const result = [];
-      const used = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-      for (let t = 0; t < tiers.length; t++) {
-        for (const d of tiers[t]) {
-          if (used[d] < (byType[d] || []).length) {
-            result.push(byType[d][used[d]]);
-            used[d]++;
-          }
-        }
-      }
-      for (const d of [1, 2, 3, 4, 5]) {
-        while (used[d] < (byType[d] || []).length) {
-          result.push(byType[d][used[d]]);
-          used[d]++;
-        }
-      }
-      result.forEach((l, i) => l.level = i + 1);
-      return result;
-    })()
-  }));
+  .map(([language, lessons]) => {
+    const sorted = [...lessons].sort((a, b) => a.level - b.level);
+    sorted.forEach((l, i) => l.level = i + 1);
+    return { language, lessons: sorted };
+  });
 
 const sql = emitSqlFrom(FULL);
 writeFileSync(new URL('../schema/seed.sql', import.meta.url), sql);
