@@ -58,7 +58,7 @@ export async function listLevels(c) {
   if (!LANGUAGES.includes(slug)) throw errors.notFound('Unknown language');
   const rows = await query(
     c.env,
-    `SELECT l.id, l.level_num, l.title, p.passed, p.attempts
+    `SELECT l.id, l.level_num, l.title, l.difficulty, p.passed, p.attempts
      FROM lessons l LEFT JOIN progress p ON p.lesson_id = l.id AND p.user_id = ?
      WHERE l.language = ? ORDER BY l.level_num`,
     [c.user?.id || '', slug]
@@ -71,6 +71,7 @@ export async function listLevels(c) {
       id: row.id,
       level_num: row.level_num,
       title: row.title,
+      difficulty: row.difficulty || 'beginner',
       passed: Boolean(row.passed),
       attempts: row.attempts || 0,
       unlocked: Boolean(unlocked)
@@ -104,6 +105,7 @@ export async function getLesson(c) {
       language: lesson.language,
       level_num: lesson.level_num,
       title: lesson.title,
+      difficulty: lesson.difficulty || 'beginner',
       theory: lesson.theory,
       example_code: lesson.example_code
     },

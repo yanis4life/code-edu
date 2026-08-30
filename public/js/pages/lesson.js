@@ -7,6 +7,8 @@ import { playCorrect, playWrong, playLevelUp } from '../audio.js';
 
 var WEB_LANGS = new Set(['html', 'css', 'javascript']);
 
+var DIFF_LABELS = { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' };
+
 var state = {
   lessonId: null,
   lesson: null,
@@ -75,11 +77,17 @@ async function loadFirstLessonId(slug) {
   }
 }
 
+function diffBadge(diff) {
+  var labels = { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' };
+  return el('span', { class: 'level-badge ' + (diff || 'beginner'), text: labels[diff] || 'Beginner' });
+}
+
 function buildBreadcrumb() {
   var langMeta = App.languages.find(function(l) { return l.slug === state.lesson.language; });
-  return el('div', { style: { marginBottom: '18px' } },
+  return el('div', { style: { marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '8px' } },
     el('a', { class: 'muted small', href: '/languages#' + state.lesson.language, text: langMeta ? langMeta.name : state.lesson.language }),
-    el('span', { class: 'muted small', text: ' / Level ' + state.lesson.level_num })
+    el('span', { class: 'muted small', text: '/ Level ' + state.lesson.level_num }),
+    diffBadge(state.lesson.difficulty)
   );
 }
 
@@ -377,16 +385,16 @@ function buildSidePanel(data) {
   }
 
   var tocCard = el('div', { class: 'card' });
-  tocCard.append(el('h4', { text: 'Levels' }));
+  tocCard.append(el('h4', {}, 'Levels'));
   if (data.levels) {
     data.levels.forEach(function(lvl) {
-      var cls = 'lesson__toc-item';
-      if (lvl.id === state.lessonId) cls += ' current';
-      if (lvl.passed) cls += ' completed';
       tocCard.append(
-        el('div', { class: cls },
-          el('span', { class: 'toc-num', text: String(lvl.level_num) }),
-          el('span', { class: 'small', text: lvl.title }))
+        el('div', { class: 'level-card' + (lvl.passed ? ' completed' : '') + (lvl.id === state.lessonId ? ' current' : '') + (lvl.unlocked ? '' : ' locked') },
+          el('span', { class: 'level-number', text: String(lvl.level_num) }),
+          el('div', { style: { flex: 1, minWidth: 0 } },
+            el('div', { class: 'small', style: { fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, text: lvl.title }),
+            el('span', { class: 'level-badge ' + (lvl.difficulty || 'beginner'), style: { fontSize: '10px', marginTop: '2px' }, text: DIFF_LABELS[lvl.difficulty] || 'Beginner' }))
+        )
       );
     });
   }
