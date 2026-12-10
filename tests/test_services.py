@@ -1,4 +1,6 @@
+import asyncio
 import importlib.util
+import json
 from pathlib import Path
 import struct
 import sys
@@ -7,12 +9,23 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 workers = types.ModuleType('workers')
-workers.Response = object
+class TestResponse:
+    def __init__(self, body=None, status=200, headers=None):
+        self.body = body
+        self.status = status
+        self.headers = headers
+
+workers.Response = TestResponse
 workers.WorkerEntrypoint = object
 workers.Request = lambda request: request
 sys.modules.setdefault('workers', workers)
 js = types.ModuleType('js')
-js.Uint8Array = object
+class TestArray:
+    @staticmethod
+    def new(buffer):
+        return types.SimpleNamespace(to_py=lambda: list(buffer))
+
+js.Uint8Array = TestArray
 sys.modules.setdefault('js', js)
 
 def load(name, path):
@@ -26,6 +39,19 @@ renderer = load('pdf_renderer_test', 'services/pdf-worker/src/renderer.py')
 analysis = load('analysis_worker_test', 'services/code-analysis-worker/src/entry.py')
 
 class ServiceTests(unittest.TestCase):
+    def test_image_http_entrypoint_accepts_bytes_and_uses_supported_response_status(self):
+        class Request:
+            method = 'POST'
+            def __init__(self, body):
+                self.body = body
+            async def buffer(self):
+                return self.body
+        valid = b'\x89PNG\r\n\x1a\n' + struct.pack('>I', 13) + b'IHDR' + struct.pack('>II', 100, 80) + b'\0' * 16
+        for body, status in [(valid, 200), (b'invalid', 400), (b'', 400)]:
+            response = asyncio.run(image.Default().fetch(Request(body)))
+            self.assertEqual(response.status, status)
+            self.assertIn('application/json', response.headers['Content-Type'])
+
     def test_truncated_images_are_rejected(self):
         for data in [b'', b'\x89PNG\r\n\x1a\n', b'RIFF' + b'\0' * 40, b'\xff\xd8' + b'\0' * 40]:
             with self.subTest(data_length=len(data)):

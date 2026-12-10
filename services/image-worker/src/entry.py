@@ -65,8 +65,8 @@ class Default(WorkerEntrypoint):
         buffer = await request.buffer()
         body = bytes(Uint8Array.new(buffer).to_py())
         if not body:
-            return Response(json.dumps({"error": "empty body"}), status_code=400, headers={"Content-Type": "application/json"})
+            return Response(json.dumps({"error": "empty body"}), status=400, headers={"Content-Type": "application/json"})
 
         result = inspect(body)
         status_code = 200 if result.get("valid") else 400
-        return Response(json.dumps({**result, "bytes": len(body)}), status_code=status_code, headers={"Content-Type": "application/json"})
+        return Response(json.dumps({**result, "bytes": len(body)}), status=status_code, headers={"Content-Type": "application/json"})

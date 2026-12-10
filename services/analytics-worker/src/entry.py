@@ -43,4 +43,4 @@ class Default(WorkerEntrypoint):
             result = build_insights(payload)
             return Response(json.dumps(result), headers={"Content-Type": "application/json"})
         except Exception as exc:
-            return Response(json.dumps({"error": str(exc)}), status_code=400, headers={"Content-Type": "application/json"})
+            return Response(json.dumps({"error": str(exc)}), status=400, headers={"Content-Type": "application/json"})

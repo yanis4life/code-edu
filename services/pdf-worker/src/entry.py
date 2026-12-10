@@ -17,6 +17,6 @@ class Default(WorkerEntrypoint):
         except Exception as exc:
             return Response(
                 json.dumps({"error": str(exc)}),
-                status_code=400,
+                status=400,
                 headers={"Content-Type": "application/json"},
             )
