@@ -1,7 +1,7 @@
 import json
 import struct
 
-from workers import Response, handler
+from workers import Response, WorkerEntrypoint
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 JPEG_SOI = b"\xff\xd8"
@@ -55,15 +55,15 @@ def inspect(data):
     return {**meta, "valid": True}
 
 
-@handler
-async def on_fetch(request, env):
-    path = getattr(request, "path", "") or ""
-    if request.method == "GET":
-        return Response('{"status":"ok","service":"code-edu-image-worker"}', headers={"Content-Type": "application/json"})
-    body = bytes((await request.arrayBuffer()) or b"")
-    if not body:
-        return Response(json.dumps({"error": "empty body"}), status_code=400, headers={"Content-Type": "application/json"})
+class Default(WorkerEntrypoint):
+    async def fetch(self, request):
+        path = getattr(request, "path", "") or ""
+        if request.method == "GET":
+            return Response('{"status":"ok","service":"code-edu-image-worker"}', headers={"Content-Type": "application/json"})
+        body = await request.bytes()
+        if not body:
+            return Response(json.dumps({"error": "empty body"}), status_code=400, headers={"Content-Type": "application/json"})
 
-    result = inspect(body)
-    status_code = 200 if result.get("valid") else 400
-    return Response(json.dumps({**result, "bytes": len(body)}), status_code=status_code, headers={"Content-Type": "application/json"})
+        result = inspect(body)
+        status_code = 200 if result.get("valid") else 400
+        return Response(json.dumps({**result, "bytes": len(body)}), status_code=status_code, headers={"Content-Type": "application/json"})

@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 workers = types.ModuleType('workers')
 workers.Response = object
-workers.handler = lambda function: function
+workers.WorkerEntrypoint = object
 sys.modules.setdefault('workers', workers)
 
 def load(name, path):

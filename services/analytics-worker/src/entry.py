@@ -1,6 +1,6 @@
 import json
 
-from workers import Response, handler
+from workers import Response, WorkerEntrypoint
 
 
 def build_insights(payload):
@@ -33,13 +33,13 @@ def build_insights(payload):
     }
 
 
-@handler
-async def on_fetch(request, env):
-    if request.method == "GET":
-        return Response('{"status":"ok","service":"code-edu-analytics-worker"}', headers={"Content-Type": "application/json"})
-    try:
-        payload = await request.json()
-        result = build_insights(payload)
-        return Response(json.dumps(result), headers={"Content-Type": "application/json"})
-    except Exception as exc:
-        return Response(json.dumps({"error": str(exc)}), status_code=400, headers={"Content-Type": "application/json"})
+class Default(WorkerEntrypoint):
+    async def fetch(self, request):
+        if request.method == "GET":
+            return Response('{"status":"ok","service":"code-edu-analytics-worker"}', headers={"Content-Type": "application/json"})
+        try:
+            payload = await request.json()
+            result = build_insights(payload)
+            return Response(json.dumps(result), headers={"Content-Type": "application/json"})
+        except Exception as exc:
+            return Response(json.dumps({"error": str(exc)}), status_code=400, headers={"Content-Type": "application/json"})

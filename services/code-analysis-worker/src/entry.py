@@ -1,7 +1,7 @@
 import json
 import re
 
-from workers import Response, handler
+from workers import Response, WorkerEntrypoint
 
 SUSPICIOUS_PATTERNS = [
     (r"eval\s*\(", "dynamic eval usage"),
@@ -42,13 +42,13 @@ def scan(content, language=""):
     return {"verdict": verdict, "risk_score": min(100, risk_score), "issues": issues}
 
 
-@handler
-async def on_fetch(request, env):
-    if request.method == "GET":
-        return Response('{"status":"ok","service":"code-edu-code-analysis-worker"}', headers={"Content-Type": "application/json"})
-    try:
-        payload = await request.json()
-        result = scan(str(payload.get("content", "")), payload.get("language", ""))
-        return Response(json.dumps(result), headers={"Content-Type": "application/json"})
-    except Exception as exc:
-        return Response(json.dumps({"error": str(exc)}), status_code=400, headers={"Content-Type": "application/json"})
+class Default(WorkerEntrypoint):
+    async def fetch(self, request):
+        if request.method == "GET":
+            return Response('{"status":"ok","service":"code-edu-code-analysis-worker"}', headers={"Content-Type": "application/json"})
+        try:
+            payload = await request.json()
+            result = scan(str(payload.get("content", "")), payload.get("language", ""))
+            return Response(json.dumps(result), headers={"Content-Type": "application/json"})
+        except Exception as exc:
+            return Response(json.dumps({"error": str(exc)}), status_code=400, headers={"Content-Type": "application/json"})
