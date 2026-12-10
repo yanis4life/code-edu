@@ -195,7 +195,9 @@ test('duels reject empty numeric answers and finalize expired sessions', async (
   const expiredId = (await second.json()).data.duel_id;
   env.DB.raw.prepare("UPDATE duels SET started_at = '2020-01-01' WHERE id = ?").run(expiredId);
   const expired = await call(env, `/api/v1/duels/${expiredId}`, { user: 'yanis4life' });
-  assert.equal((await expired.json()).data.status, 'finished');
+  const result = (await expired.json()).data;
+  assert.equal(result.status, 'finished');
+  assert.equal(result.xp_awarded, 0);
   assert.equal(env.DB.raw.prepare('SELECT status FROM duels WHERE id = ?').get(expiredId).status, 'finished');
 });
 
@@ -209,4 +211,15 @@ test('contest ordering challenges accept an ordered list without exposing soluti
   assert.equal((await current.json()).data.challenges[0].solution, undefined);
   const result = await call(env, '/api/v1/contests/current/submit', { user: 'yanis4life', method: 'POST', body: { challenge_id: 1, answer: '1,0' } });
   assert.equal((await result.json()).data.passed, true);
+});
+
+test('concurrent rating changes preserve one rating per user and accurate aggregates', async () => {
+  const env = await environment();
+  env.DB.raw.exec("INSERT INTO snippets(id,user_id,title,language,content,is_public) VALUES (1,'yanis4life','Example','javascript','code',1)");
+  const responses = await Promise.all([1, 5, 3, 4].map(rating => call(env, '/api/v1/snippets/1/rate', { user: 'other', method: 'POST', body: { rating } })));
+  responses.forEach(response => assert.equal(response.status, 200));
+  const actual = env.DB.raw.prepare('SELECT rating FROM snippet_ratings WHERE snippet_id=1').get();
+  const aggregate = env.DB.raw.prepare('SELECT rating_sum,rating_count FROM snippets WHERE id=1').get();
+  assert.equal(aggregate.rating_count, 1);
+  assert.equal(aggregate.rating_sum, actual.rating);
 });

@@ -1,5 +1,7 @@
 # CodeEdu
 
+Live application: https://code-edu.kakarott.workers.dev
+
 CodeEdu teaches nine programming languages through 400 lessons each: JavaScript, Python, HTML, CSS, SQL, PHP, Java, Kotlin and XML. Courses start with fundamentals, include focused practice, and end with 50 checkpoints across ten projects per language.
 
 The application uses vanilla browser JavaScript and Cloudflare Workers, D1, R2, Queues and KV. Python deployments use uv and the workers-py CLI. Four Python Workers support PDF generation, image inspection, code analysis and analytics.

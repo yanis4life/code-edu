@@ -1,5 +1,7 @@
 name = "code-edu"
 main = "src/index.js"
+workers_dev = true
+preview_urls = false
 compatibility_date = "2025-06-01"
 
 [assets]
@@ -10,7 +12,7 @@ run_worker_first = ["/api/*", "/files/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "code-edu-worker"
-database_id = "d9decac2-d02e-4011-a64e-e1a2d6f0c37d"
+database_id = "b42c84b6-bd20-43a5-ba86-58d769f36b51"
 
 [[r2_buckets]]
 binding = "STORAGE"
@@ -18,7 +20,7 @@ bucket_name = "code-edu-worker-files"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "f8c6e66fd2134f5dbb15384a2578a0d7"
+id = "35662fc53a594cff9d924c796a58b371"
 
 [[queues.producers]]
 binding = "JOBS"
@@ -47,7 +49,7 @@ RATE_LIMIT_WRITE = 200
 MAX_AVATAR_BYTES = 5242880
 MAX_SNIPPET_BYTES = 10485760
 MAX_ATTACHMENT_BYTES = 20971520
-PUBLIC_ORIGIN = "https://code-edu.cc.cd"
+PUBLIC_ORIGIN = "https://code-edu.kakarott.workers.dev"
 
 [[services]]
 binding = "PDF_SERVICE"

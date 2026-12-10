@@ -171,20 +171,11 @@ export async function rateSnippet(c) {
   const snippet = await first(c.env, 'SELECT id, user_id, is_public, rating_sum, rating_count FROM snippets WHERE id = ?', [snippetId]);
   if (!snippet) throw errors.notFound('Snippet not found');
   if (!snippet.is_public) throw errors.forbidden('Cannot rate private snippets');
-  const prior = await first(c.env, 'SELECT rating FROM snippet_ratings WHERE snippet_id = ? AND user_id = ?', [snippetId, c.user.id]);
-
-  let sumDelta = input.rating;
-  let countDelta = 1;
-  if (prior) {
-    sumDelta = input.rating - prior.rating;
-    countDelta = 0;
-    await run(c.env, 'UPDATE snippet_ratings SET rating = ? WHERE snippet_id = ? AND user_id = ?', [input.rating, snippetId, c.user.id]);
-  } else {
-    await run(c.env, 'INSERT INTO snippet_ratings (snippet_id, user_id, rating) VALUES (?, ?, ?)', [snippetId, c.user.id, input.rating]);
-  }
-  await run(c.env, 'UPDATE snippets SET rating_sum = rating_sum + ?, rating_count = rating_count + ? WHERE id = ?', [
-    sumDelta, countDelta, snippetId
-  ]);
+  await run(c.env, `INSERT INTO snippet_ratings (snippet_id, user_id, rating) VALUES (?, ?, ?)
+    ON CONFLICT(snippet_id, user_id) DO UPDATE SET rating = excluded.rating`, [snippetId, c.user.id, input.rating]);
+  await run(c.env, `UPDATE snippets SET
+    rating_sum = (SELECT COALESCE(SUM(rating), 0) FROM snippet_ratings WHERE snippet_id = ?),
+    rating_count = (SELECT COUNT(*) FROM snippet_ratings WHERE snippet_id = ?) WHERE id = ?`, [snippetId, snippetId, snippetId]);
   const updated = await first(c.env, 'SELECT rating_sum, rating_count FROM snippets WHERE id = ?', [snippetId]);
   return ok({
     average: updated.rating_count ? Number((updated.rating_sum / updated.rating_count).toFixed(2)) : 0,

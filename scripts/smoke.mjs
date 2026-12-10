@@ -10,7 +10,12 @@ if (!base) {
   assert.ok(json.result?.subdomain, 'Worker subdomain unavailable');
   base = `https://code-edu.${json.result.subdomain}.workers.dev`;
 }
-const health = await fetch(base + '/api/v1/health');
+let health;
+for (let attempt = 0; attempt < 12; attempt++) {
+  health = await fetch(base + '/api/v1/health');
+  if (health.status === 200) break;
+  if (attempt < 11) await new Promise(resolve => setTimeout(resolve, 5000));
+}
 assert.equal(health.status, 200);
 assert.equal((await health.json()).status, 'ok');
 assert.equal(health.headers.get('X-Content-Type-Options'), 'nosniff');

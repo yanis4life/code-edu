@@ -13,3 +13,7 @@ Security regression tests cover administrator impersonation during registration,
 The working checkout predates a different application now on GitHub main. Changes are isolated on security-design-worker. Publishing this Worker must not replace that main branch or its Pages application.
 
 Hosted verification passed on Node 22 and 24, Chromium, Java, PHP, Python, SQL, XML and Kotlin. The original shared D1 database has an incompatible schema, so the Worker provisions its own database, bucket, cache and queues. Its curriculum migration applies only to that dedicated database.
+
+Published application: https://code-edu.kakarott.workers.dev. The dedicated curriculum was imported into D1 and all four Python services were published. Local production smoke verification checks API health, security headers, 400 levels for each of nine languages, authentication rejection and cross-origin write rejection. Initial post-publication route propagation returned 404; the smoke script now permits up to 60 seconds for route availability.
+
+Latest local checks: 37 Node security and curriculum tests, 24 browser checks, 6 Python service regression tests, and syntax validation of 105 JavaScript entrypoints and inline scripts. Hosted project execution includes all ten Kotlin projects as well as JavaScript, Python, PHP, Java, SQL and XML. Concurrent ratings and expired duel rewards have additional regression coverage.

@@ -171,8 +171,9 @@ export async function answerRound(c) {
 async function finalize(c, duel) {
   const winner = duel.user_score > duel.bot_score ? 'user' : duel.bot_score > duel.user_score ? 'bot' : 'tie';
   let xpAwarded = 0;
-  if (winner === 'user') xpAwarded = 40;
-  else if (winner === 'tie') xpAwarded = 15;
+  const completed = duel.rounds.every(round => round.user_answer !== null);
+  if (completed && winner === 'user') xpAwarded = 40;
+  else if (completed && winner === 'tie') xpAwarded = 15;
   const claimed = await first(
     c.env,
     "UPDATE duels SET rounds_json = ?, user_score = ?, bot_score = ?, status = 'finished', winner = ?, xp_awarded = ?, ended_at = datetime('now') WHERE id = ? AND status = 'active' RETURNING id",
