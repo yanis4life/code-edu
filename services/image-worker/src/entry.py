@@ -1,7 +1,7 @@
 import json
 import struct
 
-from workers import Response, WorkerEntrypoint
+from workers import Response, WorkerEntrypoint, Request
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 JPEG_SOI = b"\xff\xd8"
@@ -57,6 +57,7 @@ def inspect(data):
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
+        request = Request(request)
         path = getattr(request, "path", "") or ""
         if request.method == "GET":
             return Response('{"status":"ok","service":"code-edu-image-worker"}', headers={"Content-Type": "application/json"})

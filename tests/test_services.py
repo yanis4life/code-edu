@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 workers = types.ModuleType('workers')
 workers.Response = object
 workers.WorkerEntrypoint = object
+workers.Request = lambda request: request
 sys.modules.setdefault('workers', workers)
 
 def load(name, path):

@@ -1,12 +1,13 @@
 import json
 
-from workers import Response, WorkerEntrypoint
+from workers import Response, WorkerEntrypoint, Request
 
 from renderer import render_pdf
 
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
+        request = Request(request)
         if request.method == "GET":
             return Response('{"status":"ok","service":"code-edu-pdf-worker"}', headers={"Content-Type": "application/json"})
         try:

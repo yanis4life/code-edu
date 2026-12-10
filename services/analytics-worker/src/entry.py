@@ -1,6 +1,6 @@
 import json
 
-from workers import Response, WorkerEntrypoint
+from workers import Response, WorkerEntrypoint, Request
 
 
 def build_insights(payload):
@@ -35,6 +35,7 @@ def build_insights(payload):
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
+        request = Request(request)
         if request.method == "GET":
             return Response('{"status":"ok","service":"code-edu-analytics-worker"}', headers={"Content-Type": "application/json"})
         try:

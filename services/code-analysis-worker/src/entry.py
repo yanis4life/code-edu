@@ -1,7 +1,7 @@
 import json
 import re
 
-from workers import Response, WorkerEntrypoint
+from workers import Response, WorkerEntrypoint, Request
 
 SUSPICIOUS_PATTERNS = [
     (r"eval\s*\(", "dynamic eval usage"),
@@ -44,6 +44,7 @@ def scan(content, language=""):
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
+        request = Request(request)
         if request.method == "GET":
             return Response('{"status":"ok","service":"code-edu-code-analysis-worker"}', headers={"Content-Type": "application/json"})
         try:
