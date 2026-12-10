@@ -2,7 +2,7 @@
 
 CodeEdu teaches nine programming languages through 400 lessons each: JavaScript, Python, HTML, CSS, SQL, PHP, Java, Kotlin and XML. Courses start with fundamentals, include focused practice, and end with 50 checkpoints across ten projects per language.
 
-The application uses vanilla browser JavaScript and Cloudflare Workers, D1, R2, Queues and KV. Four Python Workers support PDF generation, image inspection, code analysis and analytics.
+The application uses vanilla browser JavaScript and Cloudflare Workers, D1, R2, Queues and KV. Python deployments use uv and the workers-py CLI. Four Python Workers support PDF generation, image inspection, code analysis and analytics.
 
 ## Development
 
@@ -27,3 +27,5 @@ The curriculum seed updates records by language and title, retains progress and 
 The security-design-worker branch contains this Worker application. The remote main branch currently hosts a different Pages application and is maintained separately.
 
 See VERIFICATION.md for test coverage and DESIGN.md for the interface system.
+
+Publishing provisions dedicated code-edu-worker resources. The existing Pages database is not migrated or overwritten. Resource identifiers in the deployment configuration are resolved in CI through the authenticated Cloudflare account.

@@ -11,3 +11,5 @@ The seed matches existing lessons by language and title, updates them without de
 Security regression tests cover administrator impersonation during registration, JWT expiration and missing signing keys, refresh replay and banned users, CSRF and origin rejection, private snippets, direct file privacy, attachment recipients, bounded bodies, unsafe repository URLs, upload MIME restrictions, concurrent XP and hint claims, duel ownership and duplicate writes, native rate limiting and contest scoring.
 
 The working checkout predates a different application now on GitHub main. Changes are isolated on security-design-worker. Publishing this Worker must not replace that main branch or its Pages application.
+
+Hosted verification passed on Node 22 and 24, Chromium, Java, PHP, Python, SQL, XML and Kotlin. The original shared D1 database has an incompatible schema, so the Worker provisions its own database, bucket, cache and queues. Its curriculum migration applies only to that dedicated database.

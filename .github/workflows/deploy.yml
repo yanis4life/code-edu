@@ -119,20 +119,26 @@ jobs:
         run: npm audit --audit-level=high
       - name: Check Cloudflare account
         run: npx wrangler whoami
+      - name: Provision dedicated Worker resources
+        run: node scripts/provision.mjs
       - name: Verify deployment bundle
         run: npx wrangler deploy --dry-run --outdir dist
       - name: Verify existing resources
         run: |
-          npx wrangler d1 info code-edu
-          npx wrangler r2 bucket info code-edu-files
+          npx wrangler d1 info code-edu-worker
+          npx wrangler r2 bucket info code-edu-worker-files
       - name: Apply additive schema
-        run: npx wrangler d1 execute code-edu --remote --file=schema/schema.sql -y
+        run: npx wrangler d1 execute code-edu-worker --remote --file=schema/schema.sql -y
       - name: Update curriculum while preserving progress
-        run: npx wrangler d1 execute code-edu --remote --file=schema/seed.sql -y
+        run: npx wrangler d1 execute code-edu-worker --remote --file=schema/seed.sql -y
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
       - name: Deploy Python services
         run: |
           for service in pdf-worker analytics-worker code-analysis-worker image-worker; do
-            npx wrangler deploy --config "services/$service/wrangler.toml"
+            (cd "services/$service" && uvx --from workers-py pywrangler deploy)
           done
       - name: Publish main Worker
         run: npx wrangler deploy

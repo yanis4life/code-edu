@@ -9,12 +9,12 @@ run_worker_first = ["/api/*", "/files/*"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "code-edu"
+database_name = "code-edu-worker"
 database_id = "d9decac2-d02e-4011-a64e-e1a2d6f0c37d"
 
 [[r2_buckets]]
 binding = "STORAGE"
-bucket_name = "code-edu-files"
+bucket_name = "code-edu-worker-files"
 
 [[kv_namespaces]]
 binding = "CACHE"
@@ -22,14 +22,14 @@ id = "f8c6e66fd2134f5dbb15384a2578a0d7"
 
 [[queues.producers]]
 binding = "JOBS"
-queue = "code-edu-jobs"
+queue = "code-edu-worker-jobs"
 
 [[queues.consumers]]
-queue = "code-edu-jobs"
+queue = "code-edu-worker-jobs"
 max_batch_size = 10
 max_batch_timeout = 5
 max_retries = 3
-dead_letter_queue = "code-edu-jobs-dlq"
+dead_letter_queue = "code-edu-worker-jobs-dlq"
 
 [triggers]
 crons = ["0 0 * * *", "0 12 * * 1"]
