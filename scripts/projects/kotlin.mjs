@@ -107,7 +107,7 @@ fun main() {
 }`, ['@Synchronized fun restock', 'require(quantity > 0)', 'Math.addExact', 'check(available >= quantity)', 'stock[sku] = remaining']],
 ['Searchable document catalog', 'Normalize search terms, reject empty searches, and sort matches deterministically. A pure search function can drive either a command-line list or a UI.', `data class Document(val id: Int, val title: String, val body: String)
 fun search(documents: List<Document>, query: String): List<Document> {
-    val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
+    val words = query.trim().lowercase().split(Regex("\\\\s+")).filter { it.isNotBlank() }
     if (words.isEmpty()) return emptyList()
     return documents.filter { document ->
         val text = "\${document.title} \${document.body}".lowercase()
