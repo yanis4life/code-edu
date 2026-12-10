@@ -21,7 +21,17 @@ assert.equal((await health.json()).status, 'ok');
 assert.equal(health.headers.get('X-Content-Type-Options'), 'nosniff');
 const home = await fetch(base);
 assert.equal(home.status, 200);
-assert.ok((await home.text()).includes('400 lessons'));
+const homeHtml = await home.text();
+assert.ok(homeHtml.includes('400 lessons'));
+assert.ok(homeHtml.includes('/images/codeedu-mark.svg'));
+for (const [path, marker] of [['/ai', 'data-page="ai"'], ['/shop', 'data-page="shop"'], ['/tools', 'data-page="tools"']]) {
+  const page = await fetch(base + path);
+  assert.equal(page.status, 200, path);
+  assert.ok((await page.text()).includes(marker), path);
+}
+const logo = await fetch(base + '/images/codeedu-mark.svg');
+assert.equal(logo.status, 200);
+assert.ok((await logo.text()).includes('<svg'));
 for (const language of ['javascript', 'python', 'html', 'css', 'sql', 'php', 'java', 'kotlin', 'xml']) {
   const response = await fetch(base + `/api/v1/languages/${language}/levels`);
   assert.equal(response.status, 200);
@@ -29,8 +39,10 @@ for (const language of ['javascript', 'python', 'html', 'css', 'sql', 'php', 'ja
   assert.equal(body.data.levels.length, 400, language);
   assert.equal(body.data.levels[0].unlocked, true, language);
 }
-const privateRoute = await fetch(base + '/api/v1/dashboard');
-assert.equal(privateRoute.status, 401);
+for (const path of ['/api/v1/dashboard', '/api/v1/ai', '/api/v1/shop', '/api/v1/tools']) {
+  const privateRoute = await fetch(base + path);
+  assert.equal(privateRoute.status, 401, path);
+}
 const rejectedOrigin = await fetch(base + '/api/v1/auth/login', { method: 'POST', headers: { Origin: 'https://attacker.example.test', 'Content-Type': 'application/json' }, body: '{}' });
 assert.equal(rejectedOrigin.status, 403);
 console.log(`Published Worker verified: ${base}`);

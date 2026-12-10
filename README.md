@@ -12,6 +12,12 @@ Use Node 22.13 or newer. Node 22 and 24 are verified in GitHub Actions. Install 
 
 Set JWT_SECRET to a random value of at least 32 characters. Registration always creates ordinary users. Grant administrator roles through an authenticated database administration process; an unverified registration email never grants privileges.
 
+## Learning economy and study tools
+
+Completing a level awards XP and 20 coins once. XP tracks lesson progress. The shop charges coins for 27 downloadable language resources, a private cross-device code notebook, 90 flashcards, a focus timer, and profile workspace accents. Each AI tutor response costs 10 coins; failed responses are refunded. The AI tutor lives at `/ai`.
+
+The first existing yanis4life account is assigned OWNER rank during the additive economy migration. OWNER and ADMIN badges precede account names, and both ranks can use administrator tools. Registration always creates an ordinary user.
+
 ## Verification
 
 Run npm run check for JavaScript syntax, npm run curriculum to regenerate the curriculum, and npm test for security and database regressions. Run npm run test:projects with Python 3.12 or newer to execute the project examples in available runtimes. Java projects use Java 17, PHP projects use PHP 8, and Kotlin compilation runs when kotlinc is installed. Run npm run test:browser with Chromium and ChromeDriver to verify the responsive UI and account flows.

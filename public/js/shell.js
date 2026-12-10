@@ -1,5 +1,5 @@
 import { api, getToken } from './api.js';
-import { el, qs, qsa, applyStoredTheme, toggleTheme, timeAgo, toast, debounce } from './ui.js';
+import { icon, userName, el, qs, qsa, applyStoredTheme, toggleTheme, timeAgo, toast, debounce } from './ui.js';
 
 applyStoredTheme();
 
@@ -16,15 +16,18 @@ var LANGUAGES = [
 ];
 
 var NAV = [
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/languages', label: 'Courses' },
-  { href: '/leaderboard', label: 'Leaderboard' },
-  { href: '/duel', label: 'Duels' },
-  { href: '/contests', label: 'Contests' },
-  { href: '/snippets', label: 'Snippets' },
-  { href: '/messages', label: 'Messages' },
-  { href: '/friends', label: 'Friends' },
-  { href: '/projects', label: 'Projects' }
+  { href: '/dashboard', label: 'Dashboard', icon: 'chart-line' },
+  { href: '/languages', label: 'Courses', icon: 'book-open' },
+  { href: '/leaderboard', label: 'Leaderboard', icon: 'ranking-star' },
+  { href: '/duel', label: 'Duels', icon: 'bolt' },
+  { href: '/contests', label: 'Contests', icon: 'trophy' },
+  { href: '/snippets', label: 'Snippets', icon: 'code' },
+  { href: '/messages', label: 'Messages', icon: 'comments' },
+  { href: '/friends', label: 'Friends', icon: 'user-group' },
+  { href: '/projects', label: 'Projects', icon: 'folder-open' },
+  { href: '/ai', label: 'AI tutor', icon: 'robot' },
+  { href: '/shop', label: 'Shop', icon: 'bag-shopping' },
+  { href: '/tools', label: 'Study tools', icon: 'toolbox' }
 ];
 
 function faIcon(name) {
@@ -54,6 +57,7 @@ export async function requireLogin() {
   try {
     var me = await api.get('/auth/me');
     App.user = me.user;
+    document.documentElement.dataset.accent = me.user.accent || 'lime';
     App.unread = me.unread_notifications;
     return me;
   } catch (err) {
@@ -119,18 +123,20 @@ function buildSidebar(activePath) {
   var sidebar = el('aside', { class: 'sidebar', id: 'sidebar', 'aria-label': 'Main navigation' });
   sidebar.append(
     el('a', { class: 'sidebar-logo', href: '/dashboard' },
-      el('span', { class: 'logo-mark', text: '</>' }),
+      el('img', { class: 'brand-logo-mark', src: '/images/codeedu-mark.svg', alt: '', width: 36, height: 36 }),
       el('span', { text: 'CodeEdu' })
     )
   );
 
-  NAV.forEach(function(item) {
+  var navItems = NAV.slice();
+  if (['admin', 'owner'].includes(App.user?.role)) navItems.push({ href: '/admin', label: 'Admin', icon: 'shield-halved' });
+  navItems.forEach(function(item) {
     sidebar.append(
       el('a', {
         class: 'side-link' + (activePath === item.href ? ' active' : ''),
         href: item.href,
         'aria-current': activePath === item.href ? 'page' : null
-      }, item.label)
+      }, icon(item.icon), el('span', { text: item.label }))
     );
   });
 
@@ -157,6 +163,7 @@ function buildSidebar(activePath) {
 
   var footer = el('div', { class: 'sidebar-footer' });
   footer.append(
+    el('div', { class: 'sidebar-identity' }, userName(App.user)),
     el('a', { class: 'side-link', href: '/profile' },
       el('span', { text: 'Profile & Settings' })),
     el('a', { class: 'side-link', href: '/', onclick: async function(e) { e.preventDefault(); await api.logout(); location.href = '/'; } },
@@ -180,7 +187,8 @@ function buildTopbar() {
   streak.textContent = (App.user ? App.user.streak : 0) + 'd streak';
   var xpPill = el('span', { class: 'xp-pill topbar-stat' });
   xpPill.textContent = (App.user ? App.user.xp : 0) + ' XP';
-  actions.append(streak, xpPill);
+  var coins = el('a', { class: 'xp-pill', id: 'coin-balance', href: '/shop', text: (App.user?.coins || 0) + ' coins' });
+  actions.append(streak, xpPill, coins);
 
   var themeBtn = el('button', { class: 'icon-btn', title: 'Toggle theme', 'aria-label': 'Toggle theme' });
   themeBtn.append(faIcon('moon'));
@@ -259,7 +267,7 @@ function buildSearch() {
       results.innerHTML = '';
       var groups = [
         ['Lessons', data.lessons.map(function(l) { return { label: l.title, sub: l.language, href: '/lesson?id=' + l.id }; })],
-        ['Users', data.users.map(function(u) { return { label: u.username, sub: u.xp + ' XP', href: '/profile?u=' + encodeURIComponent(u.username) }; })],
+        ['Users', data.users.map(function(u) { return { label: u.username, role: u.role, sub: u.xp + ' XP', href: '/profile?u=' + encodeURIComponent(u.username) }; })],
         ['Snippets', data.snippets.map(function(s) { return { label: s.title, sub: s.language, href: '/snippets#snippet-' + s.id }; })],
         ['Challenges', data.challenges.map(function(ch) { return { label: ch.prompt.slice(0, 70), sub: ch.language, href: '/lesson?id=' + (ch.lesson_id || '') }; })]
       ];
@@ -272,7 +280,7 @@ function buildSearch() {
         items.forEach(function(item) {
           results.append(
             el('a', { class: 'search-item', href: item.href },
-              el('div', {}, el('strong', { text: item.label }), el('span', { class: 'tag', style: { marginLeft: '8px' }, text: item.sub })))
+              el('div', {}, el('strong', {}, userName({ username: item.label, role: item.role })), el('span', { class: 'tag', style: { marginLeft: '8px' }, text: item.sub })))
           );
         });
       });

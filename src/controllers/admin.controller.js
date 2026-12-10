@@ -55,7 +55,7 @@ export async function adminSetBan(c) {
   const input = validate({ banned: v.boolean() }, body);
   const target = await first(c.env, 'SELECT id, role FROM users WHERE id = ?', [c.params.id]);
   if (!target) throw errors.notFound('User not found');
-  if (target.role === 'admin' && input.banned) throw errors.badRequest('Cannot ban an admin');
+  if (['admin', 'owner'].includes(target.role) && input.banned) throw errors.badRequest('Cannot ban an admin');
   await run(c.env, 'UPDATE users SET banned = ? WHERE id = ?', [input.banned ? 1 : 0, target.id]);
   if (input.banned) {
     await run(c.env, 'UPDATE refresh_tokens SET revoked = 1 WHERE user_id = ?', [target.id]);
@@ -240,8 +240,8 @@ async function awardPodiumAchievements(env, contestId) {
     await run(
       env,
       "INSERT INTO notifications (user_id, type, title, body, link) VALUES (?, 'contest', ?, ?, '/contests')",
-      [row.user_id, 'You finished top 3 in a weekly contest', 'Podium badge unlocked with bonus XP.']
+      [row.user_id, 'You finished top 3 in a weekly contest', 'Podium badge unlocked.']
     );
-    await run(env, 'UPDATE users SET xp = xp + 250 WHERE id = ?', [row.user_id]);
+
   }
 }

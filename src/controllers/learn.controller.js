@@ -125,14 +125,10 @@ export async function revealHint(c) {
   if (!challenge || !challenge.hint) throw errors.notFound('No hint available');
   const lesson = await first(c.env, 'SELECT * FROM lessons WHERE id = ? AND level_num BETWEEN 1 AND 400', [challenge.lesson_id]);
   if (!lesson || !(await lessonWithUnlockState(c, lesson))) throw errors.forbidden('Complete the previous level first');
-  const claimed = await first(c.env,
+  await first(c.env,
     `INSERT INTO progress (user_id, lesson_id, hints_used) VALUES (?, ?, 1)
      ON CONFLICT(user_id, lesson_id) DO UPDATE SET hints_used = 1 WHERE progress.hints_used = 0 RETURNING lesson_id`,
     [c.user.id, challenge.lesson_id]);
-  if (claimed) {
-    const result = await awardXp(c.env, c.user.id, -challenge.hint_cost);
-    return ok({ hint: challenge.hint, xp_spent: challenge.hint_cost, ...levelProgress(result?.xp ?? c.user.xp) });
-  }
   return ok({ hint: challenge.hint, xp_spent: 0 });
 }
 
@@ -213,6 +209,7 @@ export async function submitChallenge(c) {
     passed: verdict.passed,
     results: verdict.results,
     xp_awarded: xpAwarded,
+    coins_awarded: verdict.passed && saved ? 20 : 0,
     first_try_bonus: firstTryPass ? 10 : 0,
     leveled_up: gamification?.leveledUp || false,
     progress: levelProgress(gamification?.xp ?? c.user.xp),

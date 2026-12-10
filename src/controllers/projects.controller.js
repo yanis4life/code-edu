@@ -32,7 +32,7 @@ export async function listProjects(c) {
   }
   const rows = await query(
     c.env,
-    `SELECT p.id, p.title, p.description, p.language, p.visibility, p.file_size, p.file_name, p.stars, p.created_at, p.updated_at, u.username, u.avatar_key
+    `SELECT p.id, p.title, p.description, p.language, p.visibility, p.file_size, p.file_name, p.stars, p.created_at, p.updated_at, u.username, u.role, u.avatar_key
      FROM projects p JOIN users u ON u.id = p.user_id
      WHERE ${where.join(' AND ')}
      ORDER BY p.created_at DESC LIMIT ? OFFSET ?`,
@@ -50,6 +50,7 @@ export async function listProjects(c) {
       file_name: r.file_name,
       stars: r.stars,
       author: r.username,
+      role: r.role,
       author_avatar: r.avatar_key ? `/files/${r.avatar_key}` : null,
       created_at: r.created_at,
       updated_at: r.updated_at
@@ -63,7 +64,7 @@ export async function getProject(c) {
   if (project.visibility === 'private' && (!c.user || project.user_id !== c.user.id)) {
     throw errors.forbidden('This project is private');
   }
-  const author = await first(c.env, 'SELECT username, avatar_key FROM users WHERE id = ?', [project.user_id]);
+  const author = await first(c.env, 'SELECT username, role, avatar_key FROM users WHERE id = ?', [project.user_id]);
   return ok({
     project: {
       id: project.id,
@@ -79,7 +80,7 @@ export async function getProject(c) {
       created_at: project.created_at,
       updated_at: project.updated_at
     },
-    author: { username: author?.username, avatar_url: author?.avatar_key ? `/files/${author.avatar_key}` : null },
+    author: { username: author?.username, role: author?.role, avatar_url: author?.avatar_key ? `/files/${author.avatar_key}` : null },
     can_edit: Boolean(c.user && project.user_id === c.user.id)
   });
 }
@@ -104,7 +105,7 @@ export async function createProject(c) {
 export async function updateProject(c) {
   const project = await first(c.env, 'SELECT * FROM projects WHERE id = ?', [Number(c.params.id)]);
   if (!project) throw errors.notFound('Project not found');
-  if (project.user_id !== c.user.id && c.user.role !== 'admin') throw errors.forbidden();
+  if (project.user_id !== c.user.id && !['admin', 'owner'].includes(c.user.role)) throw errors.forbidden();
   const body = await readJson(c);
   const input = validate({
     title: v.string({ min: 3, max: 120, optional: true }),
@@ -138,7 +139,7 @@ export async function updateProject(c) {
 export async function deleteProject(c) {
   const project = await first(c.env, 'SELECT * FROM projects WHERE id = ?', [Number(c.params.id)]);
   if (!project) throw errors.notFound('Project not found');
-  if (project.user_id !== c.user.id && c.user.role !== 'admin') throw errors.forbidden();
+  if (project.user_id !== c.user.id && !['admin', 'owner'].includes(c.user.role)) throw errors.forbidden();
   if (project.file_key) await deleteObject(c.env, project.file_key).catch(() => {});
   await run(c.env, 'DELETE FROM projects WHERE id = ?', [project.id]);
   return ok({ deleted: true });

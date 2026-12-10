@@ -45,7 +45,7 @@ async function notifyBoth(c, a, b) {
 export async function listFriendRequests(c) {
   const incoming = await query(
     c.env,
-    `SELECT f.id, u.username, u.avatar_key, u.xp, f.created_at FROM friendships f
+    `SELECT f.id, u.username, u.role, u.avatar_key, u.xp, f.created_at FROM friendships f
      JOIN users u ON u.id = f.requester_id
      WHERE f.addressee_id = ? AND f.status = 'pending'
      ORDER BY f.created_at DESC`,
@@ -53,7 +53,7 @@ export async function listFriendRequests(c) {
   );
   const outgoing = await query(
     c.env,
-    `SELECT f.id, u.username, u.avatar_key, u.xp, f.created_at FROM friendships f
+    `SELECT f.id, u.username, u.role, u.avatar_key, u.xp, f.created_at FROM friendships f
      JOIN users u ON u.id = f.addressee_id
      WHERE f.requester_id = ? AND f.status = 'pending'
      ORDER BY f.created_at DESC`,
@@ -85,7 +85,7 @@ export async function listFriends(c) {
   const rows = await query(
     c.env,
     `SELECT CASE WHEN f.requester_id = ? THEN f.addressee_id ELSE f.requester_id END AS friend_id,
-            u.username, u.avatar_key, u.level, u.streak, u.last_active_date
+            u.username, u.role, u.avatar_key, u.level, u.streak, u.last_active_date
      FROM friendships f JOIN users u ON u.id = (CASE WHEN f.requester_id = ? THEN f.addressee_id ELSE f.requester_id END)
      WHERE f.status = 'accepted' AND (f.requester_id = ? OR f.addressee_id = ?)
      ORDER BY u.username`,
@@ -95,6 +95,7 @@ export async function listFriends(c) {
   return ok({
     friends: (rows.results || []).map(r => ({
       username: r.username,
+      role: r.role,
       avatar_url: r.avatar_key ? `/files/${r.avatar_key}` : null,
       level: r.level,
       streak: r.streak,
@@ -119,10 +120,10 @@ export async function listSnippetComments(c) {
   const snippetId = Number(c.params.id);
   const snippet = await first(c.env, 'SELECT id, user_id, is_public FROM snippets WHERE id = ?', [snippetId]);
   if (!snippet) throw errors.notFound('Snippet not found');
-  if (!snippet.is_public && snippet.user_id !== c.user?.id && c.user?.role !== 'admin') throw errors.forbidden('This snippet is private');
+  if (!snippet.is_public && snippet.user_id !== c.user?.id && !['admin', 'owner'].includes(c.user?.role)) throw errors.forbidden('This snippet is private');
   const rows = await query(
     c.env,
-    `SELECT sc.id, sc.body, sc.created_at, u.username, u.avatar_key
+    `SELECT sc.id, sc.body, sc.created_at, u.username, u.role, u.avatar_key
      FROM snippet_comments sc JOIN users u ON u.id = sc.user_id
      WHERE sc.snippet_id = ? ORDER BY sc.created_at ASC LIMIT 100`,
     [snippetId]
@@ -133,6 +134,7 @@ export async function listSnippetComments(c) {
       body: r.body,
       created_at: r.created_at,
       username: r.username,
+      role: r.role,
       avatar_url: r.avatar_key ? `/files/${r.avatar_key}` : null
     }))
   });
@@ -144,7 +146,7 @@ export async function commentOnSnippet(c) {
   const snippetId = Number(c.params.id);
   const snippet = await first(c.env, 'SELECT id, user_id, title, is_public FROM snippets WHERE id = ?', [snippetId]);
   if (!snippet) throw errors.notFound('Snippet not found');
-  if (!snippet.is_public && snippet.user_id !== c.user.id && c.user.role !== 'admin') throw errors.forbidden('This snippet is private');
+  if (!snippet.is_public && snippet.user_id !== c.user.id && !['admin', 'owner'].includes(c.user.role)) throw errors.forbidden('This snippet is private');
   await run(c.env, 'INSERT INTO snippet_comments (snippet_id, user_id, body) VALUES (?, ?, ?)', [
     snippetId, c.user.id, sanitizeText(input.body, 2000)
   ]);

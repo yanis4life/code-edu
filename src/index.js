@@ -288,7 +288,7 @@ async function closeEndedContests(env) {
       ]);
       if (!has) {
         await run(env, 'INSERT OR IGNORE INTO user_achievements (user_id, achievement_code) VALUES (?, ?)', [row.user_id, 'CONTEST_TOP3']);
-        await run(env, 'UPDATE users SET xp = xp + 250 WHERE id = ?', [row.user_id]);
+
       }
     }
     const participants = await query(
@@ -335,7 +335,7 @@ async function notifyAchievements(env, userId, achievements) {
     await run(
       env,
       "INSERT INTO notifications (user_id, type, title, body, link) VALUES (?, 'achievement', ?, ?, '/profile')",
-      [userId, `Achievement unlocked: ${name}`, 'Bonus XP has been added to your account.']
+      [userId, `Achievement unlocked: ${name}`, 'Your achievement is now on your profile.']
     );
   }
 }

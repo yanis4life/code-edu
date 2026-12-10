@@ -1,6 +1,6 @@
 import { requireLogin, renderShell, App } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast, timeAgo, openModal } from '../ui.js';
+import { userName, el, qs, toast, timeAgo, openModal } from '../ui.js';
 import { highlight } from '../highlight.js';
 
 async function viewSnippet(id) {
@@ -9,7 +9,7 @@ async function viewSnippet(id) {
   openModal(snippet.title, function(inner) {
     const code = el('pre', { class: 'code-sample', id: 'snippet-content' });
     code.innerHTML = highlight(snippet.content, snippet.language);
-    inner.append(el('p', { class: 'muted small', text: data.author.username + ' · ' + snippet.language }), code);
+    inner.append(el('p', { class: 'muted small', }, userName(data.author), ' · ' + snippet.language), code);
     if (snippet.is_public) {
       const rating = el('select', { 'aria-label': 'Rating' }, [1, 2, 3, 4, 5].map(value => el('option', { value, text: value + ' / 5' })));
       rating.value = String(data.my_rating || 5);
@@ -29,7 +29,7 @@ async function viewSnippet(id) {
     } }));
     async function loadComments() {
       const result = await api.get('/snippets/' + id + '/comments');
-      comments.replaceChildren(...result.comments.map(comment => el('p', {}, el('strong', { text: comment.username + ': ' }), el('span', { text: comment.body }))));
+      comments.replaceChildren(...result.comments.map(comment => el('p', {}, el('strong', {}, userName(comment), ': '), el('span', { text: comment.body }))));
       if (!result.comments.length) comments.append(el('p', { class: 'muted small', text: 'No comments yet.' }));
     }
     loadComments().catch(error => toast(error.message, 'error'));
@@ -70,7 +70,7 @@ async function init() {
     list.replaceChildren();
     data.snippets.forEach(snippet => list.append(el('article', { class: 'card' },
       el('h2', { text: snippet.title }),
-      el('p', { class: 'muted small', text: snippet.language + ' · ' + snippet.size + ' characters · by ' + snippet.author }),
+      el('p', { class: 'muted small' }, snippet.language + ' · ' + snippet.size + ' characters · by ', userName({ username: snippet.author, role: snippet.role })),
       el('p', { class: 'small', text: 'Rating: ' + (snippet.avg_rating ?? 'Unrated') + ' · ' + timeAgo(snippet.created_at) }),
       el('button', { class: 'btn btn-secondary', text: 'Read code', onclick: () => viewSnippet(snippet.id).catch(error => toast(error.message, 'error')) }))));
     if (!data.snippets.length) list.append(el('p', { class: 'muted small', text: 'No snippets yet. Save your first piece of code.' }));

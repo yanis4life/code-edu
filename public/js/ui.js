@@ -144,3 +144,14 @@ export function toggleTheme() {
   window.dispatchEvent(new CustomEvent('themechange', { detail: current }));
   return current;
 }
+
+export function userName(user) {
+  const name = el('span', { class: 'user-name' });
+  if (['admin', 'owner'].includes(user?.role)) name.append(el('span', { class: 'role-badge role-' + user.role, text: user.role.toUpperCase() }));
+  name.append(document.createTextNode(user?.username || 'Unknown'));
+  return name;
+}
+
+export function icon(name) {
+  return el('i', { class: 'fa-solid fa-' + name, 'aria-hidden': 'true' });
+}

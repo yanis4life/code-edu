@@ -1,6 +1,6 @@
 import { requireLogin, renderShell, App, fallbackAvatar } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast, timeAgo, openModal } from '../ui.js';
+import { userName, el, qs, toast, timeAgo, openModal } from '../ui.js';
 
 async function init() {
   await requireLogin();
@@ -15,12 +15,12 @@ async function init() {
     var data = await api.get('/users/' + encodeURIComponent(username));
     var user = data.profile;
 
-    var profileHead = el('div', { class: 'card', style: { marginBottom: '24px' } },
+    var profileHead = el('div', { class: 'card', 'data-accent': user.accent, style: { marginBottom: '24px' } },
       el('div', { class: 'flex items-center gap-4', style: { flexWrap: 'wrap' } },
         el('div', {},
           el('img', { class: 'avatar avatar-lg', alt: user.username + ' avatar', src: user.avatar_url || fallbackAvatar(user.username) })),
         el('div', { style: { flex: 1, minWidth: '200px' } },
-          el('h1', { class: 'page-title', style: { marginBottom: '4px' }, text: user.username }),
+          el('h1', { class: 'page-title', style: { marginBottom: '4px' } }, userName(user)),
           el('p', { class: 'muted small', text: 'Member since ' + timeAgo(user.created_at) }),
           el('div', { class: 'flex items-center gap-2', style: { marginTop: '8px' } },
             el('span', { class: 'xp-pill', text: user.xp + ' XP' }),

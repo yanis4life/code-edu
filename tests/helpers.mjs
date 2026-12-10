@@ -6,6 +6,8 @@ import worker from '../src/index.js';
 export function database() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../schema/schema.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../schema/economy.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../schema/shop.sql', import.meta.url), 'utf8'));
   const prepare = sql => {
     let params = [];
     const statement = db.prepare(sql);
@@ -32,7 +34,7 @@ export async function environment() {
   };
   const hash = await hashPassword('Test-password-123', '', 1000);
   for (const username of ['yanis4life', 'other', 'admin']) {
-    env.DB.raw.prepare('INSERT INTO users (id, username, email, password_hash, role) VALUES (?, ?, ?, ?, ?)').run(username, username, `${username}@example.test`, hash, username === 'admin' ? 'admin' : 'user');
+    env.DB.raw.prepare('INSERT INTO users (id, username, email, password_hash, role) VALUES (?, ?, ?, ?, ?)').run(username, username, `${username}@example.test`, hash, username === 'admin' ? 'admin' : username === 'yanis4life' ? 'owner' : 'user');
   }
   return env;
 }

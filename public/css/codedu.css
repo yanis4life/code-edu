@@ -1650,3 +1650,6 @@ table.data-table { width: 100%; border-collapse: collapse; }
   z-index: 98;
 }
 .menu-overlay.active { opacity: 1; visibility: visible; }
+.editor-highlight code { display: block; font: inherit; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; }
+.editor-highlight code span { font-weight: inherit; }
+.editor-input { overflow-x: auto; }

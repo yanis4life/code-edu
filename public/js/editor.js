@@ -12,6 +12,10 @@ export class CodeEditor {
     this.textarea = document.createElement('textarea');
     this.textarea.className = 'editor-input';
     this.textarea.spellcheck = false;
+    this.textarea.setAttribute('aria-label', 'Your code');
+    this.textarea.setAttribute('autocapitalize', 'off');
+    this.textarea.setAttribute('autocorrect', 'off');
+    this.textarea.wrap = 'off';
     this.textarea.value = value;
     this.textarea.style.minHeight = `${minHeight}px`;
 
@@ -78,7 +82,21 @@ export class CodeEditor {
     this.refresh();
   }
 
-  syncScroll() {}
+  selectNextBlank() {
+    const value = this.textarea.value;
+    const start = this.textarea.selectionEnd;
+    const match = /_{3,}/g;
+    match.lastIndex = start;
+    const found = match.exec(value) || /_{3,}/.exec(value);
+    this.focus();
+    if (found) this.textarea.setSelectionRange(found.index, found.index + found[0].length);
+  }
+
+  syncScroll() {
+    this.pre.scrollLeft = this.textarea.scrollLeft;
+    this.pre.scrollTop = this.textarea.scrollTop;
+    this.gutter.scrollTop = this.textarea.scrollTop;
+  }
 
   refresh() {
     const value = this.textarea.value;
@@ -92,5 +110,6 @@ export class CodeEditor {
     );
     this.textarea.style.height = `${needed}px`;
     this.pre.style.height = `${needed}px`;
+    this.syncScroll();
   }
 }

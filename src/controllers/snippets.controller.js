@@ -24,7 +24,7 @@ export async function listSnippets(c) {
 
   const rows = await query(
     c.env,
-    `SELECT s.id, s.title, s.language, LENGTH(s.content) AS size, s.created_at, u.username, u.avatar_key,
+    `SELECT s.id, s.title, s.language, LENGTH(s.content) AS size, s.created_at, u.username, u.role, u.avatar_key,
             CASE WHEN s.rating_count > 0 THEN ROUND(s.rating_sum * 1.0 / s.rating_count, 2) ELSE NULL END AS avg_rating,
             s.rating_count
      FROM snippets s JOIN users u ON u.id = s.user_id
@@ -42,6 +42,7 @@ export async function listSnippets(c) {
       language: r.language,
       size: r.size,
       author: r.username,
+      role: r.role,
       author_avatar: r.avatar_key ? `/files/${r.avatar_key}` : null,
       avg_rating: r.avg_rating,
       rating_count: r.rating_count,
@@ -97,14 +98,14 @@ export async function createSnippet(c) {
 async function loadOwnedSnippet(c, id) {
   const snippet = await first(c.env, 'SELECT * FROM snippets WHERE id = ?', [Number(id)]);
   if (!snippet) throw errors.notFound('Snippet not found');
-  const owned = Boolean(c.user && (snippet.user_id === c.user.id || c.user.role === 'admin'));
+  const owned = Boolean(c.user && (snippet.user_id === c.user.id || ['admin', 'owner'].includes(c.user.role)));
   return { snippet, owned };
 }
 
 export async function getSnippet(c) {
   const { snippet, owned } = await loadOwnedSnippet(c, c.params.id);
   if (!snippet.is_public && !owned) throw errors.forbidden('This snippet is private');
-  const author = await first(c.env, 'SELECT username, avatar_key FROM users WHERE id = ?', [snippet.user_id]);
+  const author = await first(c.env, 'SELECT username, role, avatar_key FROM users WHERE id = ?', [snippet.user_id]);
   const myRating = c.user
     ? await first(c.env, 'SELECT rating FROM snippet_ratings WHERE snippet_id = ? AND user_id = ?', [snippet.id, c.user.id])
     : null;
@@ -119,7 +120,7 @@ export async function getSnippet(c) {
       rating_count: snippet.rating_count,
       created_at: snippet.created_at
     },
-    author: { username: author?.username, avatar_url: author?.avatar_key ? `/files/${author.avatar_key}` : null },
+    author: { username: author?.username, role: author?.role, avatar_url: author?.avatar_key ? `/files/${author.avatar_key}` : null },
     my_rating: myRating?.rating || null,
     can_edit: owned
   });

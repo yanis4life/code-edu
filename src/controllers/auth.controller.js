@@ -65,6 +65,8 @@ function profileView(user) {
     streak: user.streak,
     longest_streak: user.longest_streak,
     role: user.role,
+    coins: user.coins || 0,
+    accent: user.accent || 'lime',
     created_at: user.created_at
   };
 }
@@ -78,6 +80,7 @@ export async function register(c) {
   }, body);
   const cfg = config(c.env);
 
+  if (input.username.toLowerCase() === 'yanis4life') throw errors.conflict('This username is reserved');
   const existing = await first(c.env, 'SELECT id FROM users WHERE username = ? OR email = ?', [input.username, input.email]);
   if (existing) throw errors.conflict('Username or email already taken');
 
@@ -91,7 +94,8 @@ export async function register(c) {
   );
   const accessToken = await issueSession(c, id);
   const user = await first(c.env, 'SELECT * FROM users WHERE id = ?', [id]);
-  return created({ access_token: accessToken, user: profileView(user) });
+  const coins = (await first(c.env, 'SELECT coins, accent FROM wallets WHERE user_id = ?', [id])) || { coins: 0, accent: 'lime' };
+  return created({ access_token: accessToken, user: profileView({ ...user, ...coins }) });
 }
 
 export async function login(c) {
@@ -108,7 +112,8 @@ export async function login(c) {
   }
   if (user.banned) throw errors.forbidden('This account has been suspended');
   const accessToken = await issueSession(c, user.id);
-  return ok({ access_token: accessToken, user: profileView(user) });
+  const coins = (await first(c.env, 'SELECT coins, accent FROM wallets WHERE user_id = ?', [user.id])) || { coins: 0, accent: 'lime' };
+  return ok({ access_token: accessToken, user: profileView({ ...user, ...coins }) });
 }
 
 export async function refresh(c) {

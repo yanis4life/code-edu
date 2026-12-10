@@ -21,12 +21,13 @@ export async function search(c) {
   if (type === 'all' || type === 'users') {
     const rows = await query(
       c.env,
-      `SELECT username, avatar_key, xp FROM users_fts f JOIN users u ON u.rowid = f.rowid
+      `SELECT username, role, avatar_key, xp FROM users_fts f JOIN users u ON u.rowid = f.rowid
        WHERE users_fts MATCH ? AND banned = 0 LIMIT 10`,
       [ftsQuery]
     );
     result.users = (rows.results || []).map(u => ({
       username: u.username,
+      role: u.role,
       avatar_url: u.avatar_key ? `/files/${u.avatar_key}` : null,
       xp: u.xp
     }));

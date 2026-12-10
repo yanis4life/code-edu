@@ -54,7 +54,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(method, path, { body, rawBody, contentType } = {}) {
+export async function request(method, path, { body, rawBody, contentType, download = false } = {}) {
   await ensureCsrfCookie();
   const headers = {};
   const token = getToken();
@@ -90,12 +90,14 @@ export async function request(method, path, { body, rawBody, contentType } = {})
     } catch {}
     throw new ApiError(res.status, payload.error?.code || 'error', payload.error?.message || `Request failed (${res.status})`);
   }
+  if (download) return res.blob();
   if (res.status === 204) return null;
   const json = await res.json().catch(() => ({ ok: true, data: null }));
   return json.data;
 }
 
 export const api = {
+  download: path => request('GET', path, { download: true }),
   get: (path, opts) => request('GET', path, opts),
   post: (path, body, opts) => request('POST', path, { ...opts, body }),
   put: (path, body) => request('PUT', path, { body }),

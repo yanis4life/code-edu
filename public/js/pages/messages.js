@@ -1,6 +1,6 @@
 import { requireLogin, renderShell, App, fallbackAvatar } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast, timeAgo } from '../ui.js';
+import { userName, el, qs, toast, timeAgo } from '../ui.js';
 
 async function init() {
   await requireLogin();
@@ -37,7 +37,7 @@ async function init() {
       var item = el('div', { class: 'thread-item' },
         el('span', { class: 'avatar-sm', style: { background: 'var(--avatar-bg)' }, text: (t.username || '?')[0].toUpperCase() }),
         el('div', { style: { flex: 1, minWidth: 0 } },
-          el('strong', { class: 'small', text: t.username }),
+          el('strong', { class: 'small' }, userName(t)),
           el('div', { class: 'muted small', style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, text: t.last_message || '' })),
         el('span', { class: 'muted small', text: timeAgo(t.last_at || new Date().toISOString()) })
       );

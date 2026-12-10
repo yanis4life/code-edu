@@ -46,6 +46,7 @@ try:
     ready(BASE + '/api/v1/health')
     ready(DRIVER + '/status')
     options = {'args': ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--window-size=1440,1000', '--user-data-dir=' + profile.name]}
+    options['prefs'] = {'download.default_directory': profile.name, 'download.prompt_for_download': False}
     binary = os.environ.get('CHROME_BIN')
     if not binary:
         binary = shutil.which('chromium-browser') or shutil.which('chromium') or shutil.which('google-chrome')
@@ -56,6 +57,11 @@ try:
         return http(method, DRIVER + '/session/' + session + path, payload).get('value')
     def execute(script, *args):
         return command('POST', '/execute/sync', {'script': script, 'args': list(args)})
+    def type_text(text):
+        actions = []
+        for char in text:
+            actions.extend([{'type': 'keyDown', 'value': char}, {'type': 'keyUp', 'value': char}])
+        command('POST', '/actions', {'actions': [{'type': 'key', 'id': 'keyboard', 'actions': actions}]})
     def wait_for(script):
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
@@ -105,6 +111,120 @@ try:
         assert not overflow(), f'Route overflow: {path}'
         assert execute('return document.querySelectorAll("main .skeleton").length') == 0, f'Stale loading state: {path}'
         results.append(f'Authenticated route {path}: rendered')
+    size(1440)
+    visit('/lesson?lang=javascript')
+    wait_for('return !!document.querySelector(".option-row")')
+    execute('document.querySelectorAll(".lesson-layout .tabs .tab-btn")[2].click(); document.querySelector(".option-row").click(); document.querySelector("#submit-btn").click()')
+    wait_for('return !!document.querySelector("#result-box .result-pass a")')
+    execute('document.querySelector("#result-box .result-pass a").click()')
+    wait_for('return !!document.querySelector("#challenge-editor textarea")')
+    execute('document.querySelectorAll(".lesson-layout .tabs .tab-btn")[2].click()')
+    assert execute('return document.querySelectorAll(".tab-pane.active").length') == 1
+    assert execute('return document.activeElement.value.slice(document.activeElement.selectionStart, document.activeElement.selectionEnd)') == '___'
+    element = command('POST', '/element', {'using': 'css selector', 'value': '#challenge-editor textarea'})['element-6066-11e4-a52e-4f735466cecf']
+    type_text('Ada')
+    typed = execute('return document.querySelector(".editor-input").value')
+    assert typed == 'let name = "Ada";\nconsole.log(name);', repr(typed)
+    assert execute('const a=getComputedStyle(document.querySelector(".editor-input")),b=getComputedStyle(document.querySelector(".editor-highlight code"));return a.fontSize===b.fontSize && a.lineHeight===b.lineHeight')
+    execute('document.querySelector("#submit-btn").click()')
+    wait_for('return !!document.querySelector("#result-box .result-pass")')
+    results.append('JavaScript level 2: real keyboard input replaces the blank and passes')
+    for width in [390, 320]:
+        size(width)
+        assert not overflow(), f'Lesson overflow at {width}'
+        execute('document.querySelector(".editor-input").value = "___ + ___"; document.querySelector("#next-blank").click()')
+        type_text('1')
+        execute('document.querySelector("#next-blank").click()')
+        type_text('2')
+        assert execute('return document.querySelector(".editor-input").value') == '1 + 2'
+        screenshot(f'lesson-edit-{width}')
+        results.append(f'Lesson blank navigation and typing at {width}px: passed')
+    size(1440)
+    visit('/ai')
+    wait_for('return !!document.querySelector("#ai-message") && document.querySelector("#ai-balance").textContent.includes("240 coins")')
+    execute('document.querySelector("#ai-message").value = "Explain console.log"; document.querySelector(".tutor-composer").requestSubmit()')
+    wait_for('return document.querySelectorAll(".tutor-turn").length === 2')
+    assert '230 coins' in execute('return document.querySelector("#ai-balance").textContent')
+    for width in [1440, 390, 320]:
+        size(width)
+        assert not overflow(), f'AI overflow at {width}'
+        screenshot(f'ai-{width}')
+    results.append('AI tutor: message, response, coin charge and responsive conversation passed')
+    visit('/lesson?lang=python')
+    wait_for('return !!document.querySelector(".option-row")')
+    execute('document.querySelectorAll(".lesson-layout .tabs .tab-btn")[2].click(); document.querySelector(".option-row").click(); document.querySelector("#submit-btn").click()')
+    wait_for('return !!document.querySelector("#result-box .result-pass")')
+    visit('/shop')
+    wait_for('return document.querySelectorAll(".shop-item").length === 34')
+    execute('document.querySelector("[data-item=accent-amber] button").click()')
+    wait_for('return document.documentElement.dataset.accent === "amber"')
+    assert '210 coins' in execute('return document.querySelector("#shop-balance").textContent')
+    for width in [1440, 390, 320]:
+        size(width)
+        assert not overflow(), f'Shop overflow at {width}'
+        screenshot(f'shop-{width}')
+    execute('document.querySelector("[data-filter=reference]").click(); document.querySelector("#shop-search").value = "JavaScript"; document.querySelector("#shop-search").dispatchEvent(new Event("input"))')
+    assert execute('return document.querySelectorAll(".shop-item").length') == 1
+    execute('document.querySelector("[data-item=javascript-reference] button").click()')
+    wait_for('return document.querySelector("[data-item=javascript-reference] button").textContent === "Download guide"')
+    execute('document.querySelector("[data-item=javascript-reference] button").click()')
+    wait_for('return document.querySelector("#shop-status").textContent.includes("downloaded")')
+    deadline = time.monotonic() + 10
+    while not (Path(profile.name) / 'javascript-reference.md').exists() and time.monotonic() < deadline:
+        time.sleep(.15)
+    assert (Path(profile.name) / 'javascript-reference.md').read_text().startswith('# JavaScript reference pack')
+    results.append('Shop filters, resource purchase and real Markdown download: passed')
+    execute('document.querySelector("#shop-search").value = ""; document.querySelector("#shop-search").dispatchEvent(new Event("input")); document.querySelector("[data-filter=tools]").click()')
+    for tool in ['notebook', 'flashcards', 'timer']:
+        execute(f'document.querySelector("[data-item=tool-{tool}] button").click()')
+        wait_for(f'return document.querySelector("[data-item=tool-{tool}] button").textContent === "Open tool"')
+    visit('/tools?tool=notebook')
+    wait_for('return !!document.querySelector("#note-title")')
+    execute('document.querySelector("#note-title").value = "My first code note"; document.querySelector("#note-content").value = "console.log(42);"; document.querySelector(".note-editor").requestSubmit()')
+    wait_for('return document.querySelector("#note-status").textContent.includes("Saved")')
+    visit('/tools?tool=notebook')
+    wait_for('return document.querySelector("#note-content")?.value === "console.log(42);"')
+    for width in [1440, 390, 320]:
+        size(width)
+        assert not overflow(), f'Notebook overflow at {width}'
+        screenshot(f'notebook-{width}')
+    results.append('Notebook purchase, private note creation, reload and mobile layout: passed')
+    visit('/tools?tool=flashcards')
+    wait_for('return !!document.querySelector("#review-reveal")')
+    assert execute('return document.querySelector("#review-answer").hidden')
+    execute('document.querySelector("#review-reveal").click()')
+    assert not execute('return document.querySelector("#review-answer").hidden')
+    execute('document.querySelector("#review-grades button:nth-child(2)").click()')
+    assert '89 due' in execute('return document.querySelector("#review-count").textContent')
+    assert not overflow(), 'Flashcard overflow on mobile'
+    screenshot('flashcards-mobile')
+    results.append('Flashcards purchase, answer reveal and spaced review scheduling: passed')
+    visit('/tools?tool=timer')
+    wait_for('return !!document.querySelector("#timer-start")')
+    execute('document.querySelector("#timer-start").click()')
+    assert execute('return document.querySelector("#timer-start").disabled')
+    execute('document.querySelector("#timer-pause").click()')
+    assert 'Paused' in execute('return document.querySelector("#timer-status").textContent')
+    execute('document.querySelector("#timer-start").click()')
+    visit('/tools?tool=timer')
+    wait_for('return !!document.querySelector("#timer-pause") && !document.querySelector("#timer-pause").disabled')
+    execute('const key="codedu-timer-yanis4life";const state=JSON.parse(localStorage.getItem(key));state.end=Date.now()-1000;localStorage.setItem(key,JSON.stringify(state))')
+    visit('/tools?tool=timer')
+    wait_for('return document.querySelector("#timer-summary")?.textContent.includes("1 completed")')
+    assert not overflow(), 'Timer overflow on mobile'
+    screenshot('timer-mobile')
+    results.append('Study timer purchase, pause, resume, navigation and session completion: passed')
+    visit('/dashboard')
+    assert execute('return document.documentElement.dataset.accent') == 'amber'
+    results.append('Shop: purchase, equip, persistent accent and responsive layout passed')
+    visit('/profile?u=admin')
+    wait_for('return !!document.querySelector("h1 .role-admin")')
+    assert execute('return document.querySelector("h1 .user-name").textContent') == 'ADMINadmin'
+    assert execute('return [...document.querySelectorAll(".side-link")].some(a => a.getAttribute("href") === "/admin")')
+    visit('/profile?u=yanis4life')
+    wait_for('return !!document.querySelector("h1 .role-owner")')
+    assert execute('return document.querySelector("h1 .user-name").textContent') == 'OWNERyanis4life'
+    results.append('Administrator and owner badges precede account names')
     visit('/projects')
     execute('document.querySelector("#create-project-btn").click()')
     wait_for('return !!document.querySelector("[role=dialog]")')

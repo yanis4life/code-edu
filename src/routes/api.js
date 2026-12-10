@@ -13,6 +13,9 @@ import * as notifications from '../controllers/notifications.controller.js';
 import * as files from '../controllers/files.controller.js';
 import * as projects from '../controllers/projects.controller.js';
 import * as admin from '../controllers/admin.controller.js';
+import * as tools from '../controllers/tools.controller.js';
+import * as ai from '../controllers/ai.controller.js';
+import * as economy from '../controllers/economy.controller.js';
 
 const authed = [requireAuth()];
 const adminOnly = [requireAdmin()];
@@ -35,6 +38,18 @@ export function buildApiRouter() {
   r.get('/api/v1/daily', ...open, learn.dailyChallenge);
   r.post('/api/v1/challenges/:id/hint', ...authed, learn.revealHint);
   r.post('/api/v1/challenges/:challengeId/submit', ...authed, learn.submitChallenge);
+
+  r.get('/api/v1/ai', ...authed, ai.history);
+  r.post('/api/v1/ai', ...authed, ai.message);
+  r.get('/api/v1/shop', ...authed, economy.shop);
+  r.post('/api/v1/shop/purchase', ...authed, economy.buy);
+  r.post('/api/v1/shop/equip', ...authed, economy.equip);
+  r.get('/api/v1/shop/resources/:id', ...authed, economy.resource);
+  r.get('/api/v1/tools', ...authed, tools.list);
+  r.get('/api/v1/tools/flashcards', ...authed, tools.flashcards);
+  r.get('/api/v1/tools/notebook', ...authed, tools.notes);
+  r.post('/api/v1/tools/notebook', ...authed, tools.saveNote);
+  r.delete('/api/v1/tools/notebook/:id', ...authed, tools.deleteNote);
 
   r.get('/api/v1/dashboard', ...authed, users.dashboard);
   r.get('/api/v1/skilltree', ...authed, users.skillTree);

@@ -7,7 +7,7 @@ async function init() {
   renderShell('/admin');
   var root = qs('#page-root');
 
-  if (App.user.role !== 'admin') {
+  if (!['admin', 'owner'].includes(App.user.role)) {
     root.append(el('p', { class: 'muted', text: 'Access denied. Admin only.' }));
     return;
   }

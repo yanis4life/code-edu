@@ -1,6 +1,6 @@
 import { requireLogin, renderShell, App } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast, timeAgo, openModal } from '../ui.js';
+import { userName, el, qs, toast, timeAgo, openModal } from '../ui.js';
 import { playCorrect, playWrong } from '../audio.js';
 import { highlight } from '../highlight.js';
 
@@ -13,7 +13,7 @@ async function init() {
   root.append(
     el('div', { class: 'page-head' },
       el('div', {},
-        el('h1', { class: 'page-title' }, 'Welcome back, ' + App.user.username),
+        el('h1', { class: 'page-title' }, 'Welcome back, ', userName(App.user)),
         el('p', { class: 'page-sub', text: 'Pick up a lesson. Put your code to work.' })),
       el('button', { class: 'btn btn-primary', id: 'resume-btn', text: 'Export resume PDF' }))
   );

@@ -2,7 +2,7 @@ import { first, run, query } from '../services/db.js';
 import { ok, errors, readJson } from '../utils/http.js';
 import { v, validate } from '../utils/validate.js';
 import { grade } from '../services/grader.js';
-import { awardXp, evaluateAchievements } from '../services/gamification.js';
+import { evaluateAchievements } from '../services/gamification.js';
 import { enqueue } from '../services/jobs.js';
 import { uuid } from '../utils/crypto.js';
 
@@ -170,17 +170,14 @@ export async function answerRound(c) {
 
 async function finalize(c, duel) {
   const winner = duel.user_score > duel.bot_score ? 'user' : duel.bot_score > duel.user_score ? 'bot' : 'tie';
-  let xpAwarded = 0;
-  const completed = duel.rounds.every(round => round.user_answer !== null);
-  if (completed && winner === 'user') xpAwarded = 40;
-  else if (completed && winner === 'tie') xpAwarded = 15;
+  const xpAwarded = 0;
   const claimed = await first(
     c.env,
     "UPDATE duels SET rounds_json = ?, user_score = ?, bot_score = ?, status = 'finished', winner = ?, xp_awarded = ?, ended_at = datetime('now') WHERE id = ? AND status = 'active' RETURNING id",
     [JSON.stringify(duel.rounds), duel.user_score, duel.bot_score, winner, xpAwarded, duel.id]
   );
   if (!claimed) throw errors.conflict('Duel already finalized');
-  if (xpAwarded > 0) await awardXp(c.env, c.user.id, xpAwarded);
+
   const awarded = await evaluateAchievements(c.env, c.user.id);
   if (awarded.length > 0) {
     await enqueue(c.env, 'achievement_detected', { userId: c.user.id, achievements: awarded });

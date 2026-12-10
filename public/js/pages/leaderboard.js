@@ -1,6 +1,6 @@
 import { requireLogin, renderShell, App } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast, timeAgo } from '../ui.js';
+import { userName, el, qs, toast, timeAgo } from '../ui.js';
 
 async function init() {
   await requireLogin();
@@ -26,7 +26,7 @@ async function init() {
 
   try {
     var data = await api.get('/leaderboard');
-    data.leaderboard.forEach(function(entry, i) {
+    data.entries.forEach(function(entry, i) {
       var rank = i + 1;
       var tr = el('tr');
       var rankDisplay = rank <= 3 ? el('span', { class: 'tag tag-brand', text: '#' + rank }) : el('span', { text: '#' + rank });
@@ -35,7 +35,7 @@ async function init() {
         el('td', {},
           el('div', { class: 'flex items-center gap-2' },
             el('span', { class: 'avatar-sm', style: { background: 'var(--avatar-bg)' }, text: (entry.username || '?')[0].toUpperCase() }),
-            el('strong', { text: entry.username }))),
+            el('strong', {}, userName(entry)))),
         el('td', {}, el('span', { class: 'mono', text: entry.xp.toLocaleString() })),
         el('td', { text: String(entry.level || 0) }),
         el('td', {}, el('span', { class: 'streak-flame', text: String(entry.streak || 0) + ' days' })),

@@ -6,6 +6,8 @@ import { environment, lesson } from './helpers.mjs';
 
 const env = await environment();
 env.DB.raw.exec(readFileSync(new URL('../schema/seed.sql', import.meta.url), 'utf8'));
+env.AI_FETCH = async url => url.endsWith('/prepare') ? Response.json({ conduit_token: 'test-only-token' }) : new Response('data: ' + JSON.stringify({ message: { author: { role: 'assistant' }, content: { parts: ['console.log prints a value to the console.\n```javascript\nconsole.log(42);\n```'] } } }) + '\n\ndata: [DONE]\n\n');
+env.DB.raw.prepare("INSERT INTO wallets (user_id, coins) VALUES ('yanis4life', 200)").run();
 const publicRoot = resolve('public');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 env.ASSETS = { async fetch(request) {

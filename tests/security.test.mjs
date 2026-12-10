@@ -138,14 +138,14 @@ test('native rate limits reject excess requests and do not fail open', async () 
   assert.equal((await call(env, '/api/v1/auth/login', { method: 'POST', body: {} })).status, 500);
 });
 
-test('concurrent hint requests charge once', async () => {
+test('concurrent hints preserve learning XP', async () => {
   const env = await environment();
   lesson(env);
   env.DB.raw.exec("UPDATE users SET xp = 100 WHERE id = 'yanis4life'");
   const responses = await Promise.all(Array.from({ length: 5 }, () => call(env, '/api/v1/challenges/1/hint', { user: 'yanis4life', method: 'POST' })));
   const results = await Promise.all(responses.map(response => response.json()));
-  assert.equal(results.reduce((total, response) => total + response.data.xp_spent, 0), 15);
-  assert.equal(env.DB.raw.prepare("SELECT xp FROM users WHERE id = 'yanis4life'").get().xp, 85);
+  assert.equal(results.reduce((total, response) => total + response.data.xp_spent, 0), 0);
+  assert.equal(env.DB.raw.prepare("SELECT xp FROM users WHERE id = 'yanis4life'").get().xp, 100);
 });
 
 test('duels use stored solutions and reject duplicate round writes', async () => {
@@ -222,4 +222,10 @@ test('concurrent rating changes preserve one rating per user and accurate aggreg
   const aggregate = env.DB.raw.prepare('SELECT rating_sum,rating_count FROM snippets WHERE id=1').get();
   assert.equal(aggregate.rating_count, 1);
   assert.equal(aggregate.rating_sum, actual.rating);
+});
+
+test('the reserved owner username cannot be claimed through registration', async () => {
+  const env = await environment();
+  assert.equal((await call(env, '/api/v1/auth/register', { method: 'POST', body: { username: 'Yanis4Life', email: 'claim@example.test', password: 'Test-password-123' } })).status, 409);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM users WHERE email = 'claim@example.test'").get().n, 0);
 });

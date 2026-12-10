@@ -21,7 +21,7 @@ export async function listThreads(c) {
       `SELECT body, created_at, sender_id, read_at FROM messages WHERE id = ?`,
       [row.last_id]
     );
-    const user = await first(c.env, 'SELECT username, avatar_key FROM users WHERE id = ?', [row.partner]);
+    const user = await first(c.env, 'SELECT username, role, avatar_key FROM users WHERE id = ?', [row.partner]);
     if (!user) continue;
     const unread = await first(
       c.env,
@@ -30,6 +30,7 @@ export async function listThreads(c) {
     );
     threads.push({
       username: user.username,
+      role: user.role,
       avatar_url: user.avatar_key ? `/files/${user.avatar_key}` : null,
       last_message: last.body || '(attachment)',
       last_at: last.created_at,
@@ -42,7 +43,7 @@ export async function listThreads(c) {
 }
 
 export async function getThread(c) {
-  const other = await first(c.env, 'SELECT id, username, avatar_key FROM users WHERE username = ? AND banned = 0', [c.params.username]);
+  const other = await first(c.env, 'SELECT id, username, role, avatar_key FROM users WHERE username = ? AND banned = 0', [c.params.username]);
   if (!other) throw errors.notFound('User not found');
   await run(
     c.env,
@@ -58,7 +59,7 @@ export async function getThread(c) {
     [c.user.id, other.id, other.id, c.user.id]
   );
   return ok({
-    with: { username: other.username, avatar_url: other.avatar_key ? `/files/${other.avatar_key}` : null },
+    with: { username: other.username, role: other.role, avatar_url: other.avatar_key ? `/files/${other.avatar_key}` : null },
     messages: (rows.results || []).map(m => ({
       id: m.id,
       from_me: m.sender_id === c.user.id,

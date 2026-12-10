@@ -120,7 +120,7 @@ export async function evaluateAchievements(env, userId) {
       "INSERT INTO notifications (user_id, type, title, body, link) VALUES (?, 'achievement', ?, ?, ?)",
       [userId, `Achievement unlocked: ${achievement.name}`, achievement.description, '/profile']
     );
-    await awardXp(env, userId, achievement.xp_bonus);
+
     newlyAwarded.push(achievement.name);
   }
   return newlyAwarded;

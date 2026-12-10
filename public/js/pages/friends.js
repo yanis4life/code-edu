@@ -1,6 +1,6 @@
 import { requireLogin, renderShell, App } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast, timeAgo } from '../ui.js';
+import { userName, el, qs, toast, timeAgo } from '../ui.js';
 
 async function init() {
   await requireLogin();
@@ -78,7 +78,7 @@ async function loadFriends() {
           el('div', { class: 'flex items-center justify-between' },
             el('div', { class: 'flex items-center gap-2' },
               el('span', { class: 'avatar-sm', style: { background: 'var(--avatar-bg)' }, text: (f.username || '?')[0].toUpperCase() }),
-              el('strong', { text: f.username }),
+              el('strong', {}, userName(f)),
               el('span', { class: 'muted small', text: 'Level ' + f.level + ' · ' + f.streak + ' day streak' })),
             el('button', { class: 'btn btn-ghost btn-sm', text: 'Remove', onclick: async function() {
               try { await api.del('/friends/' + encodeURIComponent(f.username)); toast('Removed.', 'info'); location.reload(); } catch (err) { toast(err.message, 'error'); }
@@ -95,7 +95,7 @@ async function loadRequests() {
   var pane = qs('#requests-pane');
   try {
     var data = await api.get('/friends/requests');
-    (data.outgoing || []).forEach(function(r) { pane.append(el('p', { class: 'muted small', text: 'Request sent to ' + r.username })); });
+    (data.outgoing || []).forEach(function(r) { pane.append(el('p', { class: 'muted small' }, 'Request sent to ', userName(r))); });
     if (!data.incoming || !data.incoming.length) {
       pane.append(el('p', { class: 'muted small', text: 'No pending requests.' }));
       return;
@@ -104,7 +104,7 @@ async function loadRequests() {
       pane.append(
         el('div', { class: 'card', style: { marginBottom: '8px' } },
           el('div', { class: 'flex items-center justify-between' },
-            el('strong', { text: r.username }),
+            el('strong', {}, userName(r)),
             el('div', { class: 'flex gap-2' },
               el('button', { class: 'btn btn-sm btn-primary', text: 'Accept', onclick: async function() {
                 try { await api.post('/friends/requests/' + r.id + '/accept'); toast('Accepted!', 'success'); location.reload(); } catch (err) { toast(err.message, 'error'); }

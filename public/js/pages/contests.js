@@ -1,6 +1,6 @@
 import { requireLogin, renderShell, App } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast, timeAgo } from '../ui.js';
+import { userName, el, qs, toast, timeAgo } from '../ui.js';
 import { challengeForm } from '../challenge-form.js';
 
 async function init() {

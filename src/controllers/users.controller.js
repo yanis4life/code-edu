@@ -13,7 +13,7 @@ export async function getProfile(c) {
   const username = c.params.username;
   const user = await first(
     c.env,
-    'SELECT id, username, bio, avatar_key, xp, level, streak, longest_streak, created_at FROM users WHERE username = ? AND banned = 0',
+    'SELECT id, username, role, bio, avatar_key, xp, level, streak, longest_streak, created_at FROM users WHERE username = ? AND banned = 0',
     [username]
   );
   if (!user) throw errors.notFound('User not found');
@@ -43,6 +43,8 @@ export async function getProfile(c) {
     profile: {
       id: user.id,
       username: user.username,
+      role: user.role,
+      accent: (await first(c.env, 'SELECT accent FROM wallets WHERE user_id = ?', [user.id]))?.accent || 'lime',
       bio: user.bio || '',
       avatar_url: user.avatar_key ? `/files/${user.avatar_key}` : null,
       ...levelProgress(user.xp),
@@ -150,7 +152,7 @@ export async function leaderboard(c) {
   if (scope === 'friends' && c.user) {
     rows = await query(
       c.env,
-      `SELECT u.username, u.avatar_key, u.xp, u.level, u.streak FROM users u
+      `SELECT u.username, u.role, u.avatar_key, u.xp, u.level, u.streak FROM users u
        WHERE u.banned = 0 AND u.id IN (
          SELECT CASE WHEN requester_id = ? THEN addressee_id ELSE requester_id END
          FROM friendships WHERE status = 'accepted' AND (requester_id = ? OR addressee_id = ?)
@@ -161,7 +163,7 @@ export async function leaderboard(c) {
   } else {
     rows = await query(
       c.env,
-      `SELECT username, avatar_key, xp, level, streak FROM users WHERE banned = 0
+      `SELECT username, role, avatar_key, xp, level, streak FROM users WHERE banned = 0
        ORDER BY ${metric === 'xp' ? 'xp DESC' : 'streak DESC'} LIMIT ?`,
       [limit]
     );
@@ -172,6 +174,7 @@ export async function leaderboard(c) {
     entries: (rows.results || []).map((u, i) => ({
       rank: i + 1,
       username: u.username,
+      role: u.role,
       avatar_url: u.avatar_key ? `/files/${u.avatar_key}` : null,
       xp: u.xp,
       level: u.level,

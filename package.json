@@ -7,9 +7,9 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:schema": "wrangler d1 execute code-edu-worker --remote --file=schema/schema.sql",
+    "db:schema": "wrangler d1 execute code-edu-worker --remote --file=schema/schema.sql && wrangler d1 execute code-edu-worker --remote --file=schema/economy.sql && wrangler d1 execute code-edu-worker --remote --file=schema/shop.sql",
     "db:seed": "wrangler d1 execute code-edu-worker --remote --file=schema/seed.sql",
-    "db:reset": "wrangler d1 execute code-edu-worker --remote --file=schema/schema.sql && wrangler d1 execute code-edu-worker --remote --file=schema/seed.sql",
+    "db:reset": "npm run db:schema && npm run db:seed",
     "tail": "wrangler tail",
     "deploy:pdf": "cd services/pdf-worker && uvx --from workers-py pywrangler deploy",
     "deploy:analytics": "cd services/analytics-worker && uvx --from workers-py pywrangler deploy",
@@ -19,7 +19,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:projects": "python3 tests/projects.py",
     "test:browser": "python3 tests/browser.py",
-    "curriculum": "node scripts/generate-seed.mjs"
+    "curriculum": "node scripts/generate-seed.mjs",
+    "shop": "node scripts/generate-shop.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

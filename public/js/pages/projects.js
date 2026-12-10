@@ -1,6 +1,6 @@
 import { requireLogin, renderShell, App } from '../shell.js';
 import { api } from '../api.js';
-import { el, qs, toast, timeAgo, openModal } from '../ui.js';
+import { userName, el, qs, toast, timeAgo, openModal } from '../ui.js';
 
 async function init() {
   await requireLogin();
@@ -57,7 +57,7 @@ async function init() {
       var card = el('a', { class: 'card hoverable', href: '/projects?id=' + p.id, style: { textDecoration: 'none', color: 'inherit' } },
         el('div', { class: 'flex items-center gap-2', style: { marginBottom: '8px' } },
           el('span', { class: 'tag tag-brand', text: p.language }),
-          el('span', { class: 'muted small', text: 'by ' + p.author })),
+          el('span', { class: 'muted small' }, 'by ', userName({ username: p.author, role: p.role }))),
         el('h3', { style: { fontSize: 'var(--text-lg)' }, text: p.title }),
         p.description ? el('p', { class: 'muted small', text: p.description }) : null,
         el('div', { class: 'flex items-center gap-3 small muted', style: { marginTop: '8px' } },

@@ -2,7 +2,6 @@ import { first, run, query } from '../services/db.js';
 import { ok, errors, readJson } from '../utils/http.js';
 import { v, validate } from '../utils/validate.js';
 import { grade } from '../services/grader.js';
-import { awardXp } from '../services/gamification.js';
 
 function currentWeekLabel() {
   const now = new Date();
@@ -158,7 +157,7 @@ export async function contestLeaderboard(c) {
   if (!contest) throw errors.notFound('Contest not found');
   const rows = await query(
     c.env,
-    `SELECT cp.score, cp.finished_at, u.username, u.avatar_key, u.level
+    `SELECT cp.score, cp.finished_at, u.username, u.role, u.avatar_key, u.level
      FROM contest_participants cp JOIN users u ON u.id = cp.user_id
      WHERE cp.contest_id = ?
      ORDER BY cp.score DESC, cp.finished_at ASC LIMIT 100`,
@@ -169,6 +168,7 @@ export async function contestLeaderboard(c) {
     standings: (rows.results || []).map((r, i) => ({
       rank: i + 1,
       username: r.username,
+      role: r.role,
       avatar_url: r.avatar_key ? `/files/${r.avatar_key}` : null,
       level: r.level,
       score: r.score,

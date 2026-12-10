@@ -1,6 +1,7 @@
 import { first } from '../services/db.js';
 import { verifyJwt } from '../utils/crypto.js';
 import { errors } from '../utils/http.js';
+import { wallet } from '../controllers/economy.controller.js';
 import { config } from '../config.js';
 
 export async function optionalAuth(c) {
@@ -16,6 +17,7 @@ export async function optionalAuth(c) {
   );
   if (!user || user.banned) return null;
   delete user.banned;
+  Object.assign(user, await wallet(c.env, user.id));
   return user;
 }
 
@@ -31,7 +33,7 @@ export function requireAdmin() {
   return async (c) => {
     const user = c.user ?? (await optionalAuth(c));
     if (!user) throw errors.unauthorized();
-    if (user.role !== 'admin') throw errors.forbidden('Admin access required');
+    if (!['admin', 'owner'].includes(user.role)) throw errors.forbidden('Admin access required');
     c.user = user;
   };
 }

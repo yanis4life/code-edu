@@ -81,3 +81,6 @@ simple = { limit = 600, period = 60 }
 name = "WRITE_RATE_LIMITER"
 namespace_id = "1003"
 simple = { limit = 200, period = 60 }
+
+[ai]
+binding = "AI"

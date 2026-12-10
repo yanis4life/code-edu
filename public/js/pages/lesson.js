@@ -111,7 +111,7 @@ function buildTabs(data) {
   data.lesson.theory.split('\n\n').forEach(function(para) {
     panes.theory.append(el('p', { text: para }));
   });
-  panes.example = el('div', {}, el('div', { class: 'code-sample' }));
+  panes.example = el('div', { class: 'tab-pane' }, el('div', { class: 'code-sample' }));
   panes.example.firstChild.innerHTML = highlight(data.lesson.example_code, data.lesson.language);
   panes.challenge = buildChallengePane(data);
 
@@ -122,6 +122,10 @@ function buildTabs(data) {
       btn.classList.add('active');
       Object.keys(panes).forEach(function(k) { panes[k].classList.remove('active'); });
       panes[defs[i][0]].classList.add('active');
+      if (defs[i][0] === 'challenge' && state.editor) {
+        state.editor.refresh();
+        if (state.challenge.type === 'complete') state.editor.selectNextBlank();
+      }
     });
   });
 
@@ -130,7 +134,7 @@ function buildTabs(data) {
 }
 
 function buildChallengePane(data) {
-  var pane = el('div', {});
+  var pane = el('div', { class: 'tab-pane' });
   if (!data.challenge) {
     pane.append(el('p', { class: 'muted', text: 'This level has no challenge yet.' }));
     return pane;
@@ -161,6 +165,7 @@ function buildChallengePane(data) {
     pane.append(el('label', { class: 'field-label', text: 'Your predicted output:' }));
     pane.append(el('textarea', { id: 'output-answer', rows: 3, placeholder: 'Type the exact output...' }));
   } else if (ch.type === 'complete' || ch.type === 'fix') {
+    if (ch.type === 'complete') pane.append(el('p', { class: 'muted small', text: 'Replace each ___ with your code.' }), el('button', { class: 'btn btn-sm', id: 'next-blank', text: 'Go to blank', onclick: function() { state.editor?.selectNextBlank(); } }));
     pane.append(buildEditorBlock(ch.starter || ''));
   } else if (ch.type === 'order') {
     pane.append(buildDragDrop(ch.items || [], ch.shuffled || []));
@@ -185,11 +190,10 @@ function buildChallengePane(data) {
       class: 'btn btn-ghost btn-sm',
       style: { marginTop: '10px' },
       id: 'hint-btn',
-      text: 'Reveal hint (-' + ch.hint_cost + ' XP)'
+      text: 'Reveal hint'
     }));
     qs('#hint-btn', pane).addEventListener('click', async function() {
-      var okGo = await confirmDialog('Spend XP', 'A hint costs ' + ch.hint_cost + ' XP. Reveal it?', 'Reveal');
-      if (!okGo) return;
+
       try {
         var res = await api.post('/challenges/' + ch.id + '/hint');
         var hintBox = el('div', { class: 'result-panel', style: { borderColor: 'var(--warning)', marginTop: '10px' } },
@@ -287,7 +291,7 @@ async function submitChallenge() {
     if (res.passed) {
       playCorrect();
       if (res.leveled_up) playLevelUp();
-      toast('Passed! +' + res.xp_awarded + ' XP', 'success');
+      toast('Passed! +' + res.xp_awarded + ' XP, +' + (res.coins_awarded || 0) + ' coins', 'success');
     } else {
       playWrong();
       toast('Not quite yet. Check the failing checks.', 'error');
