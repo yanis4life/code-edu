@@ -1,7 +1,8 @@
 import { first, run, query } from '../services/db.js';
-import { ok, errors, readJson, sanitizeText } from '../utils/http.js';
+import { ok, errors, readJson, readBody, sanitizeText } from '../utils/http.js';
 import { v, validate, validateFileUpload } from '../utils/validate.js';
 import { hashPassword, verifyPassword } from '../utils/crypto.js';
+import { validateImage } from '../utils/image.js';
 import { config } from '../config.js';
 import { levelProgress, masteryForUser } from '../services/gamification.js';
 import { putObject, deleteObject } from '../services/r2.js';
@@ -102,8 +103,10 @@ export async function uploadAvatar(c) {
     allowedMimes: allowed,
     maxSize: config(c.env).maxAvatarBytes
   });
-  const buf = await c.req.arrayBuffer();
+  const buf = await readBody(c, config(c.env).maxAvatarBytes);
   validateFileUpload({ mime: contentType, size: buf.byteLength, allowedMimes: allowed, maxSize: config(c.env).maxAvatarBytes });
+
+  validateImage(buf, contentType);
 
   if (typeof c.env.IMAGE_SERVICE !== 'undefined' && c.env.IMAGE_SERVICE) {
     try {
@@ -115,6 +118,7 @@ export async function uploadAvatar(c) {
       if (!check.ok) throw errors.badRequest('Image could not be processed');
     } catch (err) {
       if (err.status === 400) throw err;
+      throw errors.unavailable('Image validation is temporarily unavailable');
     }
   }
 
@@ -189,7 +193,7 @@ export async function dashboard(c) {
   const nextLesson = await first(
     c.env,
     `SELECT l.id, l.language, l.level_num, l.title FROM lessons l
-     WHERE NOT EXISTS (SELECT 1 FROM progress p WHERE p.lesson_id = l.id AND p.user_id = ? AND p.passed = 1)
+     WHERE l.level_num BETWEEN 1 AND 400 AND NOT EXISTS (SELECT 1 FROM progress p WHERE p.lesson_id = l.id AND p.user_id = ? AND p.passed = 1)
        AND (l.level_num = 1
             OR EXISTS (SELECT 1 FROM progress pp JOIN lessons pl ON pl.id = pp.lesson_id
                        WHERE pl.language = l.language AND pl.level_num = l.level_num - 1

@@ -40,6 +40,7 @@ function timingSafeEqual(a, b) {
 }
 
 async function hmacKey(secret) {
+  if (typeof secret !== 'string' || secret.length < 32) throw new Error('Signing key unavailable');
   return crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
 
@@ -64,13 +65,15 @@ export async function verifyJwt(token, secret, issuer) {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     const [head, body, sig] = parts;
+    const header = JSON.parse(b64urlToUtf8(head));
+    if (header.alg !== 'HS256' || header.typ !== 'JWT') return null;
     const key = await hmacKey(secret);
     const expected = await hmacSign(key, `${head}.${body}`);
     if (!timingSafeEqual(sig, expected)) return null;
     const claims = JSON.parse(b64urlToUtf8(body));
     const now = Math.floor(Date.now() / 1000);
     if (claims.iss !== issuer) return null;
-    if (!claims.exp || claims.exp < now) return null;
+    if (!Number.isFinite(claims.exp) || claims.exp <= now) return null;
     return claims;
   } catch {
     return null;

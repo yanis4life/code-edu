@@ -33,7 +33,7 @@ export function buildApiRouter() {
   r.get('/api/v1/languages/:slug/levels', ...open, learn.listLevels);
   r.get('/api/v1/lessons/:id', ...authed, learn.getLesson);
   r.get('/api/v1/daily', ...open, learn.dailyChallenge);
-  r.get('/api/v1/challenges/:id/hint', ...authed, learn.revealHint);
+  r.post('/api/v1/challenges/:id/hint', ...authed, learn.revealHint);
   r.post('/api/v1/challenges/:challengeId/submit', ...authed, learn.submitChallenge);
 
   r.get('/api/v1/dashboard', ...authed, users.dashboard);
@@ -85,7 +85,7 @@ export function buildApiRouter() {
   r.post('/api/v1/export/resume', ...authed, files.requestResumeExport);
   r.get('/api/v1/export/:jobId', ...authed, files.getExportStatus);
 
-  r.get('/files/:key', ...open, files.serveFile);
+  r.get('/files/*', files.serveFile);
 
 
   r.get('/api/v1/projects', projects.listProjects);

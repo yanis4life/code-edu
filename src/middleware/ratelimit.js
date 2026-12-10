@@ -15,13 +15,19 @@ async function kvIncr(env, key, ttlSeconds) {
 }
 
 export async function rateLimit(c) {
-  if (!c.env.CACHE) return;
   const [klass, limitOf] = classify(c.url.pathname, c.req.method);
   const limit = limitOf(config(c.env));
+  const binding = c.env[klass === 'auth' ? 'AUTH_RATE_LIMITER' : klass === 'read' ? 'READ_RATE_LIMITER' : 'WRITE_RATE_LIMITER'];
+  if (binding) {
+    const result = await binding.limit({ key: `${klass}:${clientIp(c.req)}` });
+    if (!result.success) throw errors.tooMany();
+    return;
+  }
+  if (!c.env.CACHE) return;
   const minuteBucket = Math.floor(Date.now() / 60000);
   let key = `rl:${klass}:${clientIp(c.req)}:${minuteBucket}`;
   if (c.user?.id) key += `:u${c.user.id}`;
-  const count = await kvIncr(c.env.CACHE, key, 65).catch(() => 0);
+  const count = await kvIncr(c.env.CACHE, key, 65).catch(() => { throw errors.unavailable('Request limiting is temporarily unavailable'); });
   if (count > limit) {
     throw errors.tooMany();
   }

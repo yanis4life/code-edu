@@ -39,7 +39,7 @@ async function init() {
         el('div', { style: { flex: 1, minWidth: 0 } },
           el('strong', { class: 'small', text: t.username }),
           el('div', { class: 'muted small', style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, text: t.last_message || '' })),
-        el('span', { class: 'muted small', text: timeAgo(t.last_message_at || new Date().toISOString()) })
+        el('span', { class: 'muted small', text: timeAgo(t.last_at || new Date().toISOString()) })
       );
       item.addEventListener('click', function() {
         openThread(t.username, chatPane, threadList, backBtn);
@@ -72,8 +72,8 @@ async function openThread(username, chatPane, threadList, backBtn) {
     var data = await api.get('/messages/thread/' + encodeURIComponent(username));
     (data.messages || []).forEach(function(m) {
       scroll.append(
-        el('div', { class: 'bubble ' + (m.is_me ? 'me' : 'them') },
-          el('span', { text: m.content }),
+        el('div', { class: 'bubble ' + (m.from_me ? 'me' : 'them') },
+          el('span', { text: m.body }),
           el('div', { class: 'muted small', style: { fontSize: '0.7rem', marginTop: '4px', opacity: '0.7' }, text: timeAgo(m.created_at) }))
       );
     });
@@ -87,7 +87,7 @@ async function openThread(username, chatPane, threadList, backBtn) {
     var text = input.value.trim();
     if (!text) return;
     try {
-      await api.post('/messages', { recipient: username, content: text });
+      await api.post('/messages', { to: username, body: text });
       input.value = '';
       location.reload();
     } catch (err) { toast(err.message, 'error'); }

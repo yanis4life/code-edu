@@ -38,7 +38,9 @@ export function parseCookies(req) {
   const jar = {};
   for (const part of header.split(';')) {
     const idx = part.indexOf('=');
-    if (idx > -1) jar[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+    if (idx > -1) {
+      try { jar[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim()); } catch {}
+    }
   }
   return jar;
 }
@@ -52,19 +54,39 @@ export function serializeCookie(name, value, opts = {}) {
   return parts.join('; ');
 }
 
-export async function readJson(c, limit = 262144) {
+export async function readBody(c, limit) {
   const len = Number(c.req.headers.get('Content-Length') || 0);
   if (len > limit) throw errors.tooLarge('Request body too large');
-  let text;
+  if (!c.req.body) return new Uint8Array();
+  const reader = c.req.body.getReader();
+  const chunks = [];
+  let size = 0;
   try {
-    text = await c.req.text();
-  } catch {
-    throw errors.badRequest('Unreadable request body');
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        throw errors.tooLarge('Request body too large');
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
   }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
+  return body;
+}
+
+export async function readJson(c, limit = 262144) {
+  const text = new TextDecoder().decode(await readBody(c, limit));
   if (!text) return {};
   try {
     const parsed = JSON.parse(text);
-    if (typeof parsed !== 'object' || parsed === null) throw new Error();
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error();
     return parsed;
   } catch {
     throw errors.badRequest('Body must be valid JSON');

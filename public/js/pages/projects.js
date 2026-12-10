@@ -33,7 +33,7 @@ async function init() {
         el('button', { class: 'btn btn-primary', text: 'Create project', onclick: async function() {
           try {
             var data = await api.post('/projects', {
-              name: qs('#project-name').value,
+              title: qs('#project-name').value,
               description: qs('#project-desc').value,
               language: qs('#project-lang').value
             });
@@ -58,7 +58,7 @@ async function init() {
         el('div', { class: 'flex items-center gap-2', style: { marginBottom: '8px' } },
           el('span', { class: 'tag tag-brand', text: p.language }),
           el('span', { class: 'muted small', text: 'by ' + p.author })),
-        el('h3', { style: { fontSize: 'var(--text-lg)' }, text: p.name }),
+        el('h3', { style: { fontSize: 'var(--text-lg)' }, text: p.title }),
         p.description ? el('p', { class: 'muted small', text: p.description }) : null,
         el('div', { class: 'flex items-center gap-3 small muted', style: { marginTop: '8px' } },
           el('span', { text: 'Stars: ' + (p.stars || 0) }),

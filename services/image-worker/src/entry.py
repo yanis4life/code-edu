@@ -1,3 +1,4 @@
+import json
 import struct
 
 from workers import Response, handler
@@ -24,6 +25,8 @@ def inspect_jpeg(data):
             height, width = struct.unpack(">HH", data[index + 5:index + 9])
             return {"format": "jpeg", "width": width, "height": height}
         seg_len = struct.unpack(">H", data[index + 2:index + 4])[0]
+        if seg_len < 2 or index + 2 + seg_len > len(data):
+            break
         index += 2 + seg_len
     return {"format": "jpeg", "width": 0, "height": 0}
 
@@ -37,15 +40,17 @@ def inspect_webp(data):
 
 
 def inspect(data):
-    if data[:8] == PNG_MAGIC:
+    if len(data) < 30:
+        return {"valid": False, "reason": "truncated image"}
+    if data[:8] == PNG_MAGIC and data[12:16] == b"IHDR":
         meta = inspect_png(data)
     elif data[:2] == JPEG_SOI:
         meta = inspect_jpeg(data)
-    elif data[:4] == WEBP_RIFF:
+    elif data[:4] == WEBP_RIFF and data[8:12] == b"WEBP":
         meta = inspect_webp(data)
     else:
         return {"valid": False, "reason": "unsupported image format"}
-    if meta["width"] > ALLOWED_MAX_DIMENSION or meta["height"] > ALLOWED_MAX_DIMENSION:
+    if not 0 < meta["width"] <= ALLOWED_MAX_DIMENSION or not 0 < meta["height"] <= ALLOWED_MAX_DIMENSION:
         return {**meta, "valid": False, "reason": "image dimensions exceed limits"}
     return {**meta, "valid": True}
 
@@ -58,8 +63,7 @@ async def on_fetch(request, env):
     body = bytes((await request.arrayBuffer()) or b"")
     if not body:
         return Response(json.dumps({"error": "empty body"}), status_code=400, headers={"Content-Type": "application/json"})
-    import json as _json
 
     result = inspect(body)
     status_code = 200 if result.get("valid") else 400
-    return Response(_json.dumps({**result, "bytes": len(body)}), status_code=status_code, headers={"Content-Type": "application/json"})
+    return Response(json.dumps({**result, "bytes": len(body)}), status_code=status_code, headers={"Content-Type": "application/json"})

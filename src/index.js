@@ -88,16 +88,17 @@ export default {
         return res;
       } catch (err) {
         logger.error('fetch_failed', { path: url.pathname, message: err.message });
-        return fail(err);
+        return securityHeaders(corsHeaders(env, request, fail(err)));
       }
     }
 
     const c = await createContext(request, env, ctx);
     try {
       c.user = await optionalAuth(c);
+      await rateLimit(c);
       return await handleApi(c);
     } catch (err) {
-      return fail(err);
+      return securityHeaders(fail(err));
     }
   },
 

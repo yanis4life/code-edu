@@ -14,16 +14,14 @@ async function init() {
     el('div', { class: 'page-head' },
       el('div', {},
         el('h1', { class: 'page-title' }, 'Welcome back, ' + App.user.username),
-        el('p', { class: 'page-sub', text: 'Your quests are waiting.' })),
+        el('p', { class: 'page-sub', text: 'Pick up a lesson. Put your code to work.' })),
       el('button', { class: 'btn btn-primary', id: 'resume-btn', text: 'Export resume PDF' }))
   );
 
   var statsGrid = el('div', { class: 'grid stat-row', id: 'stats' });
   var main = el('div', {
-    class: 'grid',
-    style: { gridTemplateColumns: 'minmax(0, 2fr) minmax(280px, 1fr)', marginTop: '20px' }
+    class: 'dashboard-grid'
   });
-  if (window.innerWidth < 980) main.style.gridTemplateColumns = '1fr';
 
   main.append(el('div', {}, el('h3', {}, 'Your courses'), buildCourses()), buildSideColumn());
   root.append(statsGrid, main);
@@ -87,7 +85,7 @@ async function loadDashboard() {
     var statsRow = qs('#stats');
     stats.forEach(function(s) {
       statsRow.append(
-        el('div', { class: 'card stat-card hoverable' },
+        el('div', { class: 'card stat-card' },
           el('div', { class: 'stat-value', text: String(s[1]) }),
           el('div', { class: 'stat-label', text: s[0] }))
       );
@@ -120,6 +118,7 @@ function renderDaily(data) {
   api.get('/daily').then(function(daily) {
     dailyData = daily;
     var ch = daily.challenge;
+    card.append(el('p', { class: 'daily-prompt', text: ch.prompt }));
     if (ch.code) {
       card.append(el('div', { class: 'code-sample small', style: { margin: '10px 0' } }));
       card.lastChild.innerHTML = highlight(ch.code || '', ch.type === 'mcq' ? '' : daily.lesson ? daily.lesson.language : '');
@@ -132,12 +131,12 @@ function renderDaily(data) {
       var selected = null;
       var list = el('div');
       (ch.options || []).forEach(function(opt, i) {
-        var row = el('div', { class: 'option-row' },
+        var row = el('button', { class: 'option-row', type: 'button', 'aria-pressed': 'false' },
           el('span', { class: 'tag', text: String.fromCharCode(65 + i) }),
           el('span', { class: 'small code-sample', style: { background: 'transparent', padding: '0' }, text: opt }));
         row.addEventListener('click', function() {
-          [].slice.call(list.children).forEach(function(r) { r.classList.remove('selected'); });
-          row.classList.add('selected');
+          [].slice.call(list.children).forEach(function(r) { r.classList.remove('selected'); r.setAttribute('aria-pressed', 'false'); });
+          row.classList.add('selected'); row.setAttribute('aria-pressed', 'true');
           selected = i;
         });
         list.append(row);
@@ -178,7 +177,7 @@ function renderDaily(data) {
       }
     });
     card.append(submitBtn);
-  }).catch(function() {});
+  }).catch(function() { card.append(el('p', { class: 'field-error', text: 'The daily challenge could not load. Try a course below.' })); });
 }
 
 function renderRecommended(lesson) {

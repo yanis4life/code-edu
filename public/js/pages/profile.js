@@ -13,7 +13,7 @@ async function init() {
 
   try {
     var data = await api.get('/users/' + encodeURIComponent(username));
-    var user = data.user;
+    var user = data.profile;
 
     var profileHead = el('div', { class: 'card', style: { marginBottom: '24px' } },
       el('div', { class: 'flex items-center gap-4', style: { flexWrap: 'wrap' } },
@@ -52,9 +52,9 @@ async function init() {
         el('p', { class: 'muted small', text: user.bio })));
     }
 
-    if (user.badges && user.badges.length) {
+    if (data.achievements && data.achievements.length) {
       var badgeGrid = el('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', marginTop: '16px' } });
-      user.badges.forEach(function(b) {
+      data.achievements.forEach(function(b) {
         badgeGrid.append(
           el('div', { class: 'badge-tile earned' },
             el('div', { class: 'badge-icon', text: b.icon || '[' + b.name[0] + ']' }),
@@ -74,14 +74,11 @@ async function init() {
         openModal('Edit profile', function(inner, close) {
           inner.append(
             el('div', { class: 'field' },
-              el('label', { class: 'field-label', text: 'Display name' }),
-              el('input', { id: 'edit-name', type: 'text', value: user.display_name || user.username })),
-            el('div', { class: 'field' },
               el('label', { class: 'field-label', text: 'Bio' }),
               el('textarea', { id: 'edit-bio', rows: 3, text: user.bio || '' })),
             el('button', { class: 'btn btn-primary', text: 'Save', onclick: async function() {
               try {
-                await api.put('/users/me', { display_name: qs('#edit-name').value, bio: qs('#edit-bio').value });
+                await api.put('/users/me', { bio: qs('#edit-bio').value });
                 toast('Profile updated.', 'success');
                 close();
                 location.reload();

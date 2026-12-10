@@ -66,6 +66,7 @@ export function renderShell(activePath) {
   var skip = el('a', { class: 'skip-link', href: '#page-root', text: 'Skip to content' });
   document.body.prepend(skip);
 
+  applyStoredTheme();
   var layout = el('div', { class: 'app-layout' });
   var backdrop = el('div', { class: 'sidebar-backdrop' });
   var sidebar = buildSidebar(activePath);
@@ -78,6 +79,7 @@ export function renderShell(activePath) {
     return m;
   })();
 
+  content.replaceChildren();
   mainWrap.append(topbar, content);
   layout.append(sidebar, mainWrap);
   document.body.append(backdrop);
@@ -86,13 +88,16 @@ export function renderShell(activePath) {
   var menuBtn = qs('.menu-toggle');
   if (menuBtn) {
     menuBtn.addEventListener('click', function() {
-      sidebar.classList.toggle('open');
-      backdrop.classList.toggle('open');
+      var opened = sidebar.classList.toggle('open');
+      backdrop.classList.toggle('open', opened);
+      menuBtn.setAttribute('aria-expanded', String(opened));
+      if (opened) sidebar.querySelector('a').focus();
     });
   }
   var closeMobileNav = function() {
     sidebar.classList.remove('open');
     backdrop.classList.remove('open');
+    menuBtn?.setAttribute('aria-expanded', 'false');
   };
   backdrop.addEventListener('click', closeMobileNav);
   document.addEventListener('keydown', function(e) {
@@ -111,7 +116,7 @@ export function renderShell(activePath) {
 }
 
 function buildSidebar(activePath) {
-  var sidebar = el('aside', { class: 'sidebar' });
+  var sidebar = el('aside', { class: 'sidebar', id: 'sidebar', 'aria-label': 'Main navigation' });
   sidebar.append(
     el('a', { class: 'sidebar-logo', href: '/dashboard' },
       el('span', { class: 'logo-mark', text: '</>' }),
@@ -123,16 +128,18 @@ function buildSidebar(activePath) {
     sidebar.append(
       el('a', {
         class: 'side-link' + (activePath === item.href ? ' active' : ''),
-        href: item.href
+        href: item.href,
+        'aria-current': activePath === item.href ? 'page' : null
       }, item.label)
     );
   });
 
   var langSection = el('div', { class: 'side-section' }, el('span', { text: 'Languages' }));
-  var collapseBtn = el('button', { class: 'icon-btn', style: { width: '24px', height: '24px', fontSize: '13px' }, text: '\u2212' });
+  var collapseBtn = el('button', { 'aria-label': 'Toggle language navigation', 'aria-expanded': 'true', class: 'icon-btn', style: { width: '24px', height: '24px', fontSize: '13px' }, text: '\u2212' });
   var langBox = el('div', { class: 'side-langs' });
   collapseBtn.addEventListener('click', function() {
     langBox.classList.toggle('collapsed');
+    collapseBtn.setAttribute('aria-expanded', String(!langBox.classList.contains('collapsed')));
     collapseBtn.textContent = langBox.classList.contains('collapsed') ? '+' : '\u2212';
   });
   langSection.append(collapseBtn);
@@ -161,7 +168,7 @@ function buildSidebar(activePath) {
 
 function buildTopbar() {
   var topbar = el('div', { class: 'topbar' });
-  var menuBtn = el('button', { class: 'icon-btn menu-toggle', title: 'Menu', 'aria-label': 'Menu' });
+  var menuBtn = el('button', { class: 'icon-btn menu-toggle', title: 'Menu', 'aria-label': 'Open navigation', 'aria-expanded': 'false', 'aria-controls': 'sidebar' });
   menuBtn.append(faIcon('menu'));
   topbar.append(menuBtn);
 
@@ -215,27 +222,27 @@ function buildTopbar() {
   });
 
   document.addEventListener('click', function(e) {
-    if (!notifPanel.contains(e.target) && e.target !== bell) notifPanel.classList.remove('open');
+    if (!notifPanel.contains(e.target) && !bell.contains(e.target)) notifPanel.classList.remove('open');
   });
 
   var avatarImg = el('img', { class: 'avatar', alt: 'Your avatar', src: App.user ? App.user.avatar_url || fallbackAvatar(App.user.username) : fallbackAvatar() });
   avatarImg.style.cursor = 'pointer';
   avatarImg.addEventListener('click', function() { location.href = '/profile'; });
-  actions.append(themeBtn, bell, avatarImg);
+  actions.append(themeBtn, bell, el('a', { href: '/profile', 'aria-label': 'Your profile', class: 'profile-link' }, avatarImg));
   topbar.append(actions);
   topbar.append(notifPanel);
   return topbar;
 }
 
 export function fallbackAvatar(username) {
-  var initial = encodeURIComponent((username || '?')[0].toUpperCase());
+  var initial = (username || '?')[0].toUpperCase().replace(/[<>&]/g, '');
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" rx="36" fill="#241d16"/><text x="36" y="47" font-family="system-ui" font-size="30" font-weight="700" fill="#b3a894" text-anchor="middle">' + initial + '</text></svg>';
-  return 'data:image/svg+xml;utf8,' + svg;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
 function buildSearch() {
   var wrap = el('div', { class: 'search-box' });
-  var input = el('input', { type: 'search', placeholder: 'Search lessons, users, snippets...', autocomplete: 'off' });
+  var input = el('input', { type: 'search', 'aria-label': 'Search lessons, users and snippets', placeholder: 'Search your next lesson', autocomplete: 'off' });
   var icon = el('span', { class: 'search-icon' });
   icon.append(faIcon('search'));
   var results = el('div', { class: 'search-results' });
@@ -282,18 +289,17 @@ function buildSearch() {
 }
 
 function startNotificationPolling() {
-  if (!window.EventSource || !getToken()) return;
-  try {
-    var es = new EventSource('/api/v1/events');
-    es.addEventListener('notification', function(e) {
-      try {
-        var n = JSON.parse(e.data);
-        toast(n.title, 'info');
-      } catch (err) {}
-    });
-    es.onerror = function() {
-      es.close();
-      setTimeout(startNotificationPolling, 15000);
-    };
-  } catch (err) {}
+  if (!getToken()) return;
+  var lastId = null;
+  var poll = async function() {
+    if (document.hidden || !getToken()) return;
+    try {
+      var data = await api.get('/notifications' + (lastId === null ? '' : '?since_id=' + lastId));
+      var notifications = data.notifications || [];
+      if (lastId !== null) notifications.forEach(function(n) { toast(n.title, 'info'); });
+      lastId = Math.max(lastId || 0, ...notifications.map(function(n) { return n.id; }));
+    } catch {}
+  };
+  poll();
+  setInterval(poll, 60000);
 }

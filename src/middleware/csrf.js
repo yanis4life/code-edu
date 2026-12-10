@@ -7,19 +7,18 @@ export async function enforceOrigin(req) {
   if (SAFE_METHODS.has(req.method)) return;
   const origin = req.headers.get('Origin');
   if (!origin) return;
-  const host = req.headers.get('Host');
   try {
-    const originHost = new URL(origin).host;
-    if (host && originHost !== host) throw errors.forbidden('Cross-origin request rejected');
+    if (new URL(origin).origin !== new URL(req.url).origin) throw errors.forbidden('Cross-origin request rejected');
   } catch (err) {
     if (err.status) throw err;
+    throw errors.forbidden('Invalid request origin');
   }
 }
 
 export async function csrfProtection(c) {
   const { req } = c;
   if (SAFE_METHODS.has(req.method)) return;
-  if (EXEMPT_PATHS.some(p => c.url.pathname.startsWith(p))) return;
+  if (EXEMPT_PATHS.includes(c.url.pathname)) return;
   const cookies = parseCookies(req);
   const cookieToken = cookies['csrf'];
   const headerToken = req.headers.get('X-CSRF-Token');

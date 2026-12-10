@@ -4,6 +4,8 @@ export function securityHeaders(res) {
   res.headers.set('X-Content-Type-Options', 'nosniff');
   res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  if (!res.headers.has('Cache-Control')) res.headers.set('Cache-Control', 'private, no-store');
   return res;
 }
 
@@ -12,7 +14,7 @@ export function corsHeaders(env, req, res) {
   if (origin) {
     let allowed = false;
     try {
-      allowed = new URL(origin).host === req.headers.get('Host');
+      allowed = new URL(origin).origin === new URL(req.url).origin;
       if (!allowed && env.PUBLIC_ORIGIN && origin === env.PUBLIC_ORIGIN) allowed = true;
     } catch {}
     if (allowed) {

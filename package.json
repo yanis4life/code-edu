@@ -14,9 +14,17 @@
     "deploy:pdf": "wrangler deploy --config services/pdf-worker/wrangler.toml",
     "deploy:analytics": "wrangler deploy --config services/analytics-worker/wrangler.toml",
     "deploy:analysis": "wrangler deploy --config services/code-analysis-worker/wrangler.toml",
-    "deploy:image": "wrangler deploy --config services/image-worker/wrangler.toml"
+    "deploy:image": "wrangler deploy --config services/image-worker/wrangler.toml",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:projects": "python3 tests/projects.py",
+    "test:browser": "python3 tests/browser.py",
+    "curriculum": "node scripts/generate-seed.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

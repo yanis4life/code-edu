@@ -21,13 +21,14 @@ function pickRounds(rows) {
     try {
       payload = JSON.parse(row.payload_json || '{}');
     } catch {}
+    const solution = JSON.parse(row.solution_json || '{}');
     return {
       challenge_id: row.id,
       type: row.type,
       prompt: row.prompt,
       options: row.type === 'mcq' ? payload.options : undefined,
       code: row.type === 'output' ? payload.code : undefined,
-      answer: String(payload.answer !== undefined ? payload.answer : ''),
+      answer: String(solution.answer !== undefined ? solution.answer : ''),
       bot_delay_ms: 8000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 14000),
       bot_correct: (crypto.getRandomValues(new Uint32Array(1))[0] % 100) < 65,
       user_answer: null,
@@ -114,6 +115,7 @@ async function loadDuel(c, id) {
 
 export async function getDuel(c) {
   const duel = await loadDuel(c, c.params.id);
+  if (duel.status === 'active' && Date.now() - Date.parse(duel.started_at + 'Z') > DUEL_TIME_LIMIT_MS) await finalize(c, duel);
   return ok(duelView(duel));
 }
 
@@ -134,7 +136,7 @@ export async function answerRound(c) {
   const round = duel.rounds[roundIndex];
 
   const verdict = round.type === 'mcq'
-    ? Number(input.answer) === Number(round.answer)
+    ? /^\d+$/.test(input.answer.trim()) && Number(input.answer) === Number(round.answer)
     : String(input.answer).trim().toLowerCase() === round.answer.trim().toLowerCase();
   round.user_answer = input.answer;
   round.correct = Boolean(verdict);
@@ -143,8 +145,9 @@ export async function answerRound(c) {
   const speedBonus = verdict ? Math.max(0, 50 - Math.min(50, Math.max(0, secondsTaken - 5))) : 0;
   duel.user_score += verdict ? 100 + speedBonus : 0;
 
-  const botAnswered = elapsed >= round.bot_delay_ms;
+  const botAnswered = elapsed >= round.bot_delay_ms && !round.botResolved;
   if (botAnswered) {
+    round.botResolved = true;
     duel.bot_score += round.bot_correct ? 120 + (crypto.getRandomValues(new Uint8Array(1))[0] % 20) : 25;
   }
 
@@ -152,16 +155,16 @@ export async function answerRound(c) {
   if (allAnswered) {
     for (const r of duel.rounds) {
       if (!r.botResolved) {
-        duel.bot_score += r.bot_correct ? 120 + (crypto.getRandomValues(new Uint8Array(1))[0] % 20) : 25;
+        duel.bot_score += r.bot_correct ? 120 : 25;
         r.botResolved = true;
       }
     }
-    await finalize(c, duel);
-  } else {
-    await run(c.env, "UPDATE duels SET rounds_json = ?, user_score = ?, state_json = '{}' WHERE id = ?", [
-      JSON.stringify(duel.rounds), duel.user_score, duel.id
-    ]);
   }
+  const saved = await first(c.env, "UPDATE duels SET rounds_json = ?, user_score = ?, bot_score = ? WHERE id = ? AND status = 'active' AND rounds_json = ? RETURNING id", [
+    JSON.stringify(duel.rounds), duel.user_score, duel.bot_score, duel.id, duel.rounds_json
+  ]);
+  if (!saved) throw errors.conflict('Duel changed. Reload before answering.');
+  if (allAnswered) await finalize(c, duel);
   return ok(duelView({ ...duel, status: allAnswered ? 'finished' : 'active', winner: duel.winner }));
 }
 
@@ -170,12 +173,13 @@ async function finalize(c, duel) {
   let xpAwarded = 0;
   if (winner === 'user') xpAwarded = 40;
   else if (winner === 'tie') xpAwarded = 15;
-  if (xpAwarded > 0) await awardXp(c.env, c.user.id, xpAwarded);
-  await run(
+  const claimed = await first(
     c.env,
-    "UPDATE duels SET rounds_json = ?, user_score = ?, bot_score = ?, status = 'finished', winner = ?, xp_awarded = ?, ended_at = datetime('now') WHERE id = ?",
+    "UPDATE duels SET rounds_json = ?, user_score = ?, bot_score = ?, status = 'finished', winner = ?, xp_awarded = ?, ended_at = datetime('now') WHERE id = ? AND status = 'active' RETURNING id",
     [JSON.stringify(duel.rounds), duel.user_score, duel.bot_score, winner, xpAwarded, duel.id]
   );
+  if (!claimed) throw errors.conflict('Duel already finalized');
+  if (xpAwarded > 0) await awardXp(c.env, c.user.id, xpAwarded);
   const awarded = await evaluateAchievements(c.env, c.user.id);
   if (awarded.length > 0) {
     await enqueue(c.env, 'achievement_detected', { userId: c.user.id, achievements: awarded });

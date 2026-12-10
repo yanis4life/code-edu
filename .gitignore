@@ -11,3 +11,10 @@ kakarot_history*cf.txt
 index.html
 schema/seed-150.sql
 scripts/generate-curriculum.mjs
+cf.txt
+gpt.py
+kakarot_history
+seed_*.sql
+scripts/gen_seed.py
+test-results/
+.taste-skill/

@@ -38,11 +38,13 @@ export function grade(challenge, submission) {
   } catch {}
 
   if (type === 'mcq') {
+    if (typeof submission.answer !== 'string' || !/^\d+$/.test(submission.answer.trim()) || !Number.isInteger(solution.answer)) return { passed: false, results: [] };
     const chosen = Number(submission.answer);
     return { passed: Number.isInteger(chosen) && chosen === Number(solution.answer), results: [] };
   }
 
   if (type === 'output') {
+    if (solution.answer === undefined || submission.answer === undefined) return { passed: false, results: [] };
     const passed = normalizeAnswer(submission.answer) === normalizeAnswer(solution.answer);
     return { passed, results: [] };
   }

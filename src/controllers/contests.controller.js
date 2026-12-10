@@ -124,20 +124,24 @@ export async function submitContestAnswer(c) {
 
   const challenge = await first(c.env, 'SELECT * FROM challenges WHERE id = ?', [input.challenge_id]);
   if (!challenge) throw errors.notFound('Challenge not found');
-  const verdict = grade(challenge, { answer: input.answer, code: input.code });
+  const order = challenge.type === 'order' && /^\d+(?:\s*,\s*\d+)*$/.test(input.answer.trim()) ? input.answer.split(',').map(Number) : undefined;
+  const verdict = grade(challenge, { answer: input.answer, code: input.code, order });
   if (verdict.passed) answers[input.challenge_id] = { correct: true };
 
   const solvedCount = Object.values(answers).filter(a => a.correct).length;
   const allSolved = solvedCount >= challengeIds.length;
-  const newScore = solvedCount * challenge.xp_reward * 5;
+  const solvedIds = Object.keys(answers).filter(id => answers[id].correct).map(Number);
+  const rewards = solvedIds.length ? await query(c.env, `SELECT xp_reward FROM challenges WHERE id IN (${solvedIds.map(() => '?').join(',')})`, solvedIds) : { results: [] };
+  const newScore = rewards.results.reduce((sum, row) => sum + row.xp_reward * 5, 0);
 
-  await run(
+  const saved = await first(
     c.env,
     `UPDATE contest_participants SET answers_json = ?, score = ?, finished_at = CASE WHEN ? THEN datetime('now') ELSE finished_at END
-     WHERE contest_id = ? AND user_id = ?`,
-    [JSON.stringify(answers), newScore, allSolved ? 1 : 0, contest.id, c.user.id]
+     WHERE contest_id = ? AND user_id = ? AND answers_json = ? AND finished_at IS NULL RETURNING score`,
+    [JSON.stringify(answers), newScore, allSolved ? 1 : 0, contest.id, c.user.id, participation.answers_json]
   );
 
+  if (!saved) throw errors.conflict('Contest changed. Reload before submitting.');
   return ok({
     passed: verdict.passed,
     results: verdict.results,

@@ -5,14 +5,14 @@ def render_pdf(report: dict) -> bytes:
     lines = build_lines(report)
     objects = []
     objects.append(b"<< /Type /Catalog /Pages 2 0 R >>")
-    page_ids_start = 4
+    page_ids_start = 3
     content_id = page_ids_start + len(lines)
     pages_kids = " ".join(f"{page_ids_start + i} 0 R" for i in range(len(lines)))
     objects.append(f"<< /Type /Pages /Kids [{pages_kids}] /Count {len(lines)} >>".encode())
     for index, line_blocks in enumerate(lines):
         objects.append(
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
-            f"/Contents {content_id + index} 0 R /Resources << /Font << /F1 3 0 R >> >> >>".encode()
+            f"/Contents {content_id + index} 0 R /Resources << /Font << /F1 {3 + len(lines) * 2} 0 R >> >> >>".encode()
         )
     for index, text_ops in enumerate(lines):
         stream = "\n".join(text_ops).encode("latin-1", "replace")

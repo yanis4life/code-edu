@@ -31,12 +31,16 @@ async function rotateRefresh(c) {
   if (!presented) throw errors.unauthorized('No session');
   const hash = await sha256Hex(presented);
   const row = await first(c.env, 'SELECT * FROM refresh_tokens WHERE token_hash = ?', [hash]);
-  if (!row || row.revoked || new Date(row.expires_at + 'Z') < new Date()) {
+  const expires = row ? Date.parse(/(?:Z|[+-]\d\d:\d\d)$/.test(row.expires_at) ? row.expires_at : row.expires_at + 'Z') : NaN;
+  if (!row || row.revoked || !Number.isFinite(expires) || expires <= Date.now()) {
     throw errors.unauthorized('Session expired');
   }
+  const user = await first(c.env, 'SELECT id, banned FROM users WHERE id = ?', [row.user_id]);
+  if (!user || user.banned) throw errors.unauthorized('Session expired');
   const replacement = randomToken(48);
   const expiresAt = new Date(Date.now() + cfg.refreshTtlDays * 86400000).toISOString();
-  await run(c.env, 'UPDATE refresh_tokens SET revoked = 1 WHERE token_hash = ?', [hash]);
+  const consumed = await first(c.env, 'UPDATE refresh_tokens SET revoked = 1 WHERE token_hash = ? AND revoked = 0 RETURNING user_id', [hash]);
+  if (!consumed) throw errors.unauthorized('Session expired');
   await run(c.env, 'INSERT INTO refresh_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)', [
     await sha256Hex(replacement), row.user_id, expiresAt
   ]);
@@ -79,7 +83,7 @@ export async function register(c) {
 
   const id = uuid();
   const passwordHash = await hashPassword(input.password, cfg.jwtSecret, cfg.pbkdf2Iterations);
-  const role = cfg.adminEmails.includes(input.email) ? 'admin' : 'user';
+  const role = 'user';
   await run(
     c.env,
     'INSERT INTO users (id, username, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',

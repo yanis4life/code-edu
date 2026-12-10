@@ -1,9 +1,18 @@
 import { first, run, query } from '../services/db.js';
-import { ok, created, errors, readJson, sanitizeText } from '../utils/http.js';
+import { ok, created, errors, readJson, readBody, sanitizeText } from '../utils/http.js';
 import { v, validate } from '../utils/validate.js';
 import { putObject, deleteObject } from '../services/r2.js';
 import { config } from '../config.js';
 import { uuid } from '../utils/crypto.js';
+
+function repositoryUrl(value) {
+  if (!value) return value;
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+  } catch {}
+  throw errors.badRequest('Repository URL must use HTTPS');
+}
 
 export async function listProjects(c) {
   const mine = c.query.mine === '1' && c.user;
@@ -87,7 +96,7 @@ export async function createProject(c) {
   const result = await run(
     c.env,
     'INSERT INTO projects (user_id, title, description, language, visibility, repo_url) VALUES (?, ?, ?, ?, ?, ?)',
-    [c.user.id, sanitizeText(input.title, 120), sanitizeText(input.description || '', 2000), input.language || '', input.visibility, input.repo_url || '']
+    [c.user.id, sanitizeText(input.title, 120), sanitizeText(input.description || '', 2000), input.language || '', input.visibility, repositoryUrl(input.repo_url) || '']
   );
   return created({ project_id: result.meta?.last_row_id });
 }
@@ -116,10 +125,13 @@ export async function updateProject(c) {
       input.description !== undefined ? sanitizeText(input.description, 2000) : null,
       input.language ?? null,
       input.visibility ?? null,
-      input.repo_url ?? null,
+      repositoryUrl(input.repo_url) ?? null,
       project.id
     ]
   );
+  if (input.visibility !== undefined && project.file_key) {
+    await run(c.env, 'UPDATE files SET public = ? WHERE key = ?', [input.visibility === 'public' ? 1 : 0, project.file_key]);
+  }
   return ok({ updated: true });
 }
 
@@ -139,7 +151,7 @@ export async function uploadProjectFile(c) {
 
   const contentType = c.req.headers.get('Content-Type') || 'application/zip';
   const allowedMimes = ['application/zip', 'application/gzip', 'application/x-tar', 'application/x-gzip', 'application/x-bzip2'];
-  if (!allowedMimes.includes(contentType) && !contentType.startsWith('application/')) {
+  if (!allowedMimes.includes(contentType)) {
     throw errors.badRequest('Please upload a compressed archive (zip, tar, gz)');
   }
   const size = Number(c.req.headers.get('Content-Length') || 0);
@@ -147,7 +159,8 @@ export async function uploadProjectFile(c) {
   const maxBytes = 50 * 1024 * 1024;
   if (size > maxBytes) throw errors.tooLarge('File exceeds 50MB limit');
 
-  const buf = await c.req.arrayBuffer();
+  const buf = await readBody(c, maxBytes);
+  if (!buf.byteLength) throw errors.badRequest('Empty file');
   const ext = contentType === 'application/zip' ? 'zip' : contentType === 'application/gzip' ? 'tar.gz' : 'tar';
   const key = `projects/${crypto.randomUUID()}.${ext}`;
   const originalName = c.req.headers.get('X-Filename') || `project-${project.id}.${ext}`;
@@ -178,7 +191,8 @@ export async function serveProjectFile(c) {
   if (!object) throw errors.notFound('File not found');
   const headers = new Headers();
   headers.set('Content-Type', object.httpMetadata?.contentType || 'application/octet-stream');
-  headers.set('Content-Disposition', `attachment; filename="${project.file_name}"`);
+  headers.set('Content-Disposition', `attachment; filename="${encodeURIComponent(project.file_name || 'project.zip')}"`);
+  headers.set('Cache-Control', 'private, no-store');
   return new Response(object.body, { headers });
 }
 

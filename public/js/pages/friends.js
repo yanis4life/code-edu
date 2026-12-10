@@ -79,7 +79,7 @@ async function loadFriends() {
             el('div', { class: 'flex items-center gap-2' },
               el('span', { class: 'avatar-sm', style: { background: 'var(--avatar-bg)' }, text: (f.username || '?')[0].toUpperCase() }),
               el('strong', { text: f.username }),
-              el('span', { class: 'muted small', text: f.xp + ' XP' })),
+              el('span', { class: 'muted small', text: 'Level ' + f.level + ' · ' + f.streak + ' day streak' })),
             el('button', { class: 'btn btn-ghost btn-sm', text: 'Remove', onclick: async function() {
               try { await api.del('/friends/' + encodeURIComponent(f.username)); toast('Removed.', 'info'); location.reload(); } catch (err) { toast(err.message, 'error'); }
             }}))
@@ -95,15 +95,16 @@ async function loadRequests() {
   var pane = qs('#requests-pane');
   try {
     var data = await api.get('/friends/requests');
-    if (!data.requests || !data.requests.length) {
+    (data.outgoing || []).forEach(function(r) { pane.append(el('p', { class: 'muted small', text: 'Request sent to ' + r.username })); });
+    if (!data.incoming || !data.incoming.length) {
       pane.append(el('p', { class: 'muted small', text: 'No pending requests.' }));
       return;
     }
-    data.requests.forEach(function(r) {
+    data.incoming.forEach(function(r) {
       pane.append(
         el('div', { class: 'card', style: { marginBottom: '8px' } },
           el('div', { class: 'flex items-center justify-between' },
-            el('strong', { text: r.from_username }),
+            el('strong', { text: r.username }),
             el('div', { class: 'flex gap-2' },
               el('button', { class: 'btn btn-sm btn-primary', text: 'Accept', onclick: async function() {
                 try { await api.post('/friends/requests/' + r.id + '/accept'); toast('Accepted!', 'success'); location.reload(); } catch (err) { toast(err.message, 'error'); }

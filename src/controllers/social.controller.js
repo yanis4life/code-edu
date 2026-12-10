@@ -117,8 +117,9 @@ export async function removeFriend(c) {
 
 export async function listSnippetComments(c) {
   const snippetId = Number(c.params.id);
-  const snippet = await first(c.env, 'SELECT id FROM snippets WHERE id = ?', [snippetId]);
+  const snippet = await first(c.env, 'SELECT id, user_id, is_public FROM snippets WHERE id = ?', [snippetId]);
   if (!snippet) throw errors.notFound('Snippet not found');
+  if (!snippet.is_public && snippet.user_id !== c.user?.id && c.user?.role !== 'admin') throw errors.forbidden('This snippet is private');
   const rows = await query(
     c.env,
     `SELECT sc.id, sc.body, sc.created_at, u.username, u.avatar_key
@@ -141,8 +142,9 @@ export async function commentOnSnippet(c) {
   const body = await readJson(c);
   const input = validate({ body: v.string({ min: 1, max: 2000 }) }, body);
   const snippetId = Number(c.params.id);
-  const snippet = await first(c.env, 'SELECT id, user_id, title FROM snippets WHERE id = ?', [snippetId]);
+  const snippet = await first(c.env, 'SELECT id, user_id, title, is_public FROM snippets WHERE id = ?', [snippetId]);
   if (!snippet) throw errors.notFound('Snippet not found');
+  if (!snippet.is_public && snippet.user_id !== c.user.id && c.user.role !== 'admin') throw errors.forbidden('This snippet is private');
   await run(c.env, 'INSERT INTO snippet_comments (snippet_id, user_id, body) VALUES (?, ?, ?)', [
     snippetId, c.user.id, sanitizeText(input.body, 2000)
   ]);
@@ -166,8 +168,9 @@ export async function rateSnippet(c) {
   const body = await readJson(c);
   const input = validate({ rating: v.number({ min: 1, max: 5, int: true }) }, body);
   const snippetId = Number(c.params.id);
-  const snippet = await first(c.env, 'SELECT id, rating_sum, rating_count FROM snippets WHERE id = ?', [snippetId]);
+  const snippet = await first(c.env, 'SELECT id, user_id, is_public, rating_sum, rating_count FROM snippets WHERE id = ?', [snippetId]);
   if (!snippet) throw errors.notFound('Snippet not found');
+  if (!snippet.is_public) throw errors.forbidden('Cannot rate private snippets');
   const prior = await first(c.env, 'SELECT rating FROM snippet_ratings WHERE snippet_id = ? AND user_id = ?', [snippetId, c.user.id]);
 
   let sumDelta = input.rating;

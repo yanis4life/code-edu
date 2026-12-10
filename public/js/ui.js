@@ -12,9 +12,12 @@ export function el(tag, attrs = {}, ...children) {
     if (value === null || value === undefined || value === false) continue;
     if (key === 'class') node.className = value;
     else if (key === 'text') node.textContent = value;
-    else if (key === 'html') node.innerHTML = value;
+    else if (key === 'html') node.textContent = value;
+    else if (key === 'style' && typeof value === 'object') Object.assign(node.style, value);
     else if (key.startsWith('on') && typeof value === 'function') {
       node.addEventListener(key.slice(2).toLowerCase(), value);
+    } else if (['href', 'src'].includes(key) && /^\s*(?:javascript|vbscript):/i.test(String(value))) {
+      continue;
     } else if (key === 'dataset') {
       Object.assign(node.dataset, value);
     } else if (key in node) {
@@ -51,7 +54,7 @@ export function toast(message, type = 'info', duration = 3200) {
 
 export function confirmDialog(title, message, confirmLabel = 'Confirm') {
   return new Promise(resolve => {
-    openModal(title, inner => {
+    openModal(title, (inner, close) => {
       inner.append(el('p', { text: message }));
       const row = el('div', { style: { display: 'flex', gap: '10px', justifyContent: 'flex-end' } });
       row.append(
@@ -65,7 +68,7 @@ export function confirmDialog(title, message, confirmLabel = 'Confirm') {
 
 export function openModal(title, build, { large = false } = {}) {
   const backdrop = el('div', { class: 'modal-backdrop' });
-  const modal = el('div', { class: large ? 'modal modal-lg' : 'modal' });
+  const modal = el('div', { class: large ? 'modal modal-lg' : 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' });
   const head = el('div', { class: 'modal-head' });
   head.append(el('h3', { text: title }));
   const closeBtn = el('button', { class: 'icon-btn', 'aria-label': 'Close dialog', onclick: () => close() });
@@ -84,7 +87,17 @@ export function openModal(title, build, { large = false } = {}) {
     if (first) first.focus();
   });
   let lastFocus = document.activeElement;
+  const onKey = event => {
+    if (event.key === 'Escape') close();
+    if (event.key !== 'Tab') return;
+    const controls = [...modal.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')].filter(node => !node.disabled && node.getClientRects().length);
+    const first = controls[0], last = controls.at(-1);
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === modal)) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  };
+  document.addEventListener('keydown', onKey);
   function close() {
+    document.removeEventListener('keydown', onKey);
     backdrop.classList.remove('open');
     setTimeout(() => backdrop.remove(), 180);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -94,7 +107,7 @@ export function openModal(title, build, { large = false } = {}) {
 }
 
 export function timeAgo(iso) {
-  const seconds = Math.max(1, Math.floor((Date.now() - new Date(iso + 'Z').getTime()) / 1000));
+  const seconds = Math.max(1, Math.floor((Date.now() - new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(iso) ? iso : iso + 'Z').getTime()) / 1000));
   const steps = [
     [31536000, 'y'], [2592000, 'mo'], [604800, 'w'], [86400, 'd'], [3600, 'h'], [60, 'm']
   ];

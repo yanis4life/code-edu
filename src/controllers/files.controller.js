@@ -1,5 +1,5 @@
 import { first, query } from '../services/db.js';
-import { ok, errors } from '../utils/http.js';
+import { ok, errors, readBody } from '../utils/http.js';
 import { config } from '../config.js';
 import { putObject } from '../services/r2.js';
 import { enqueue, jobStatus } from '../services/jobs.js';
@@ -18,7 +18,7 @@ export async function createUpload(c) {
       'application/zip', 'application/gzip'
     ];
     validateUpload(contentType, declaredSize, allowedMimes, cfg.maxAttachmentBytes);
-    const buf = await c.req.arrayBuffer();
+    const buf = await readBody(c, cfg.maxAttachmentBytes);
     validateUpload(contentType, buf.byteLength, allowedMimes, cfg.maxAttachmentBytes);
     const ext = extensionFor(contentType);
     const key = `attachments/${crypto.randomUUID()}.${ext}`;
@@ -77,13 +77,17 @@ export async function getExportStatus(c) {
 }
 
 export async function serveFile(c) {
-  const key = c.params.key;
+  const key = c.params.wild;
   const token = c.query.token;
 
   const meta = await first(c.env, 'SELECT * FROM files WHERE key = ? AND deleted = 0', [key]);
   if (!meta) throw errors.notFound('File not found');
 
   let authorized = Boolean(meta.public);
+  if (meta.kind === 'project') {
+    const project = await first(c.env, 'SELECT visibility FROM projects WHERE file_key = ?', [key]);
+    authorized = project?.visibility === 'public';
+  }
   if (!authorized && token) {
     const { verifyJwt } = await import('../utils/crypto.js');
     const claims = await verifyJwt(token, c.env.JWT_SECRET, 'code-edu-file');
@@ -92,6 +96,9 @@ export async function serveFile(c) {
   if (!authorized && c.user && (meta.user_id === c.user.id || c.user.role === 'admin')) {
     authorized = true;
   }
+  if (!authorized && c.user && meta.kind === 'attachment') {
+    authorized = Boolean(await first(c.env, 'SELECT id FROM messages WHERE attachment_key = ? AND recipient_id = ? LIMIT 1', [key, c.user.id]));
+  }
   if (!authorized) throw errors.forbidden('No access to this file');
 
   const object = await c.env.STORAGE.get(key);
@@ -99,8 +106,9 @@ export async function serveFile(c) {
   const headers = new Headers();
   headers.set('Content-Type', meta.mime_type || object.httpMetadata?.contentType || 'application/octet-stream');
   headers.set('Content-Length', String(object.size));
-  headers.set(meta.public ? 'Cache-Control' : 'Cache-Control', meta.public ? 'public, max-age=31536000, immutable' : 'private, no-store');
-  if (!meta.public && meta.original_name) {
+  headers.set('Cache-Control', meta.kind === 'avatar' && meta.public ? 'public, max-age=86400' : 'private, no-store');
+  headers.set('Content-Security-Policy', "sandbox; default-src 'none'");
+  if (meta.kind !== 'avatar') {
     headers.set('Content-Disposition', `attachment; filename="${encodeURIComponent(meta.original_name)}"`);
   }
   return new Response(object.body, { headers });

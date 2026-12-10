@@ -45,7 +45,7 @@ export function validate(schema, input) {
         break;
       }
       case 'boolean':
-        value = Boolean(value);
+        if (typeof value !== 'boolean') throw errors.badRequest(`${key} must be a boolean`);
         break;
       case 'email':
         if (typeof value !== 'string' || !EMAIL_RE.test(value) || value.length > 254) {

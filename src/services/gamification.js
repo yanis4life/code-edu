@@ -28,13 +28,12 @@ export function levelProgress(xp) {
 
 export async function awardXp(env, userId, amount) {
   if (amount === 0) return null;
-  const user = await first(env, 'SELECT xp FROM users WHERE id = ?', [userId]);
+  const user = await first(env, 'UPDATE users SET xp = MAX(0, xp + ?) WHERE id = ? RETURNING xp', [amount, userId]);
   if (!user) return null;
-  const newXp = Math.max(0, user.xp + amount);
-  const newLevel = levelFromXp(newXp);
-  await run(env, 'UPDATE users SET xp = ?, level = ? WHERE id = ?', [newXp, newLevel, userId]);
+  const newLevel = levelFromXp(user.xp);
+  await run(env, 'UPDATE users SET level = ? WHERE id = ? AND xp = ?', [newLevel, userId, user.xp]);
   await invalidateLeaderboard(env);
-  return { xp: newXp, level: newLevel, leveledUp: newLevel > levelFromXp(user.xp) };
+  return { xp: user.xp, level: newLevel, leveledUp: amount > 0 && newLevel > levelFromXp(Math.max(0, user.xp - amount)) };
 }
 
 function todayStr() {
@@ -68,6 +67,7 @@ export async function masteryForUser(env, userId) {
     `SELECT l.language AS language, COUNT(*) AS total, COUNT(p.lesson_id) AS passed
      FROM lessons l
      LEFT JOIN progress p ON p.lesson_id = l.id AND p.user_id = ?1 AND p.passed = 1
+     WHERE l.level_num BETWEEN 1 AND 400
      GROUP BY l.language`,
     [userId]
   );
@@ -85,7 +85,7 @@ export async function evaluateAchievements(env, userId) {
   const stats = await first(
     env,
     `SELECT
-      (SELECT COUNT(*) FROM submissions WHERE user_id = ?1 AND passed = 1) AS challenges_passed,
+      (SELECT COUNT(DISTINCT challenge_id) FROM submissions WHERE user_id = ?1 AND passed = 1) AS challenges_passed,
       (SELECT COUNT(*) FROM duels WHERE user_id = ?1 AND winner = 'user') AS duel_wins,
       (SELECT COUNT(*) FROM friendships WHERE (requester_id = ?1 OR addressee_id = ?1) AND status = 'accepted') AS friend_count,
       (SELECT COUNT(*) FROM snippets WHERE user_id = ?1 AND is_public = 1) AS public_snippets`,
@@ -113,7 +113,8 @@ export async function evaluateAchievements(env, userId) {
     if (existing) continue;
     const achievement = await first(env, 'SELECT * FROM achievements WHERE code = ?', [code]);
     if (!achievement) continue;
-    await run(env, 'INSERT OR IGNORE INTO user_achievements (user_id, achievement_code) VALUES (?, ?)', [userId, code]);
+    const earned = await first(env, 'INSERT OR IGNORE INTO user_achievements (user_id, achievement_code) VALUES (?, ?) RETURNING achievement_code', [userId, code]);
+    if (!earned) continue;
     await run(
       env,
       "INSERT INTO notifications (user_id, type, title, body, link) VALUES (?, 'achievement', ?, ?, ?)",

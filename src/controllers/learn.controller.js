@@ -25,6 +25,7 @@ export async function listLanguages(c) {
        SUM(CASE WHEN p.passed = 1 THEN 1 ELSE 0 END) AS passed
      FROM lessons l
      LEFT JOIN progress p ON p.lesson_id = l.id AND p.user_id = ?
+     WHERE l.level_num BETWEEN 1 AND 400
      GROUP BY language`,
     [c.user?.id || '']
   );
@@ -60,7 +61,7 @@ export async function listLevels(c) {
     c.env,
     `SELECT l.id, l.level_num, l.title, l.difficulty, p.passed, p.attempts
      FROM lessons l LEFT JOIN progress p ON p.lesson_id = l.id AND p.user_id = ?
-     WHERE l.language = ? ORDER BY l.level_num`,
+     WHERE l.language = ? AND l.level_num BETWEEN 1 AND 400 ORDER BY l.level_num`,
     [c.user?.id || '', slug]
   );
   const levels = [];
@@ -83,7 +84,7 @@ export async function listLevels(c) {
 
 export async function getLesson(c) {
   const id = Number(c.params.id);
-  const lesson = await first(c.env, 'SELECT * FROM lessons WHERE id = ?', [id]);
+  const lesson = await first(c.env, 'SELECT * FROM lessons WHERE id = ? AND level_num BETWEEN 1 AND 400', [id]);
   if (!lesson) throw errors.notFound('Lesson not found');
   if (!c.user) throw errors.unauthorized();
   const unlocked = await lessonWithUnlockState(c, lesson);
@@ -122,25 +123,15 @@ export async function revealHint(c) {
   const challengeId = Number(c.params.id);
   const challenge = await first(c.env, 'SELECT * FROM challenges WHERE id = ?', [challengeId]);
   if (!challenge || !challenge.hint) throw errors.notFound('No hint available');
-  const used = await first(
-    c.env,
-    'SELECT hints_used FROM progress WHERE user_id = ? AND lesson_id = ?',
-    [c.user.id, challenge.lesson_id]
-  );
-  const alreadyUsed = used && used.hints_used > 0;
-  if (!alreadyUsed) {
+  const lesson = await first(c.env, 'SELECT * FROM lessons WHERE id = ? AND level_num BETWEEN 1 AND 400', [challenge.lesson_id]);
+  if (!lesson || !(await lessonWithUnlockState(c, lesson))) throw errors.forbidden('Complete the previous level first');
+  const claimed = await first(c.env,
+    `INSERT INTO progress (user_id, lesson_id, hints_used) VALUES (?, ?, 1)
+     ON CONFLICT(user_id, lesson_id) DO UPDATE SET hints_used = 1 WHERE progress.hints_used = 0 RETURNING lesson_id`,
+    [c.user.id, challenge.lesson_id]);
+  if (claimed) {
     const result = await awardXp(c.env, c.user.id, -challenge.hint_cost);
-    await run(
-      c.env,
-      `INSERT INTO progress (user_id, lesson_id, hints_used) VALUES (?, ?, 1)
-       ON CONFLICT(user_id, lesson_id) DO UPDATE SET hints_used = hints_used + 1`,
-      [c.user.id, challenge.lesson_id]
-    );
-    return ok({
-      hint: challenge.hint,
-      xp_spent: challenge.hint_cost,
-      ...levelProgress(result?.xp ?? c.user.xp)
-    });
+    return ok({ hint: challenge.hint, xp_spent: challenge.hint_cost, ...levelProgress(result?.xp ?? c.user.xp) });
   }
   return ok({ hint: challenge.hint, xp_spent: 0 });
 }
@@ -156,7 +147,7 @@ export async function submitChallenge(c) {
 
   const challenge = await first(c.env, 'SELECT * FROM challenges WHERE id = ?', [challengeId]);
   if (!challenge) throw errors.notFound('Challenge not found');
-  const lesson = await first(c.env, 'SELECT * FROM lessons WHERE id = ?', [challenge.lesson_id]);
+  const lesson = await first(c.env, 'SELECT * FROM lessons WHERE id = ? AND level_num BETWEEN 1 AND 400', [challenge.lesson_id]);
   const unlocked = await lessonWithUnlockState(c, lesson);
   if (!unlocked) throw errors.forbidden('Complete the previous level first');
 
@@ -183,29 +174,25 @@ export async function submitChallenge(c) {
     ]
   );
 
-  const prior = await first(
-    c.env,
-    'SELECT passed, attempts FROM progress WHERE user_id = ? AND lesson_id = ?',
-    [c.user.id, lesson.id]
-  );
-  const attempts = (prior?.attempts || 0) + 1;
-  const firstTryPass = verdict.passed && attempts === 1;
 
-  await run(
+
+  const saved = await first(
     c.env,
     `INSERT INTO progress (user_id, lesson_id, attempts, passed, score, completed_at)
      VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(user_id, lesson_id) DO UPDATE SET
-       attempts = excluded.attempts,
+       attempts = progress.attempts + 1,
        passed = MAX(COALESCE(progress.passed, 0), excluded.passed),
        score = CASE WHEN excluded.passed = 1 THEN MAX(COALESCE(progress.score, 0), excluded.score) ELSE COALESCE(progress.score, 0) END,
-       completed_at = CASE WHEN excluded.passed = 1 AND progress.completed_at IS NULL THEN excluded.completed_at ELSE progress.completed_at END`,
-    [c.user.id, lesson.id, attempts, verdict.passed ? 1 : 0, verdict.passed ? challenge.xp_reward : 0, new Date().toISOString()]
+       completed_at = CASE WHEN excluded.passed = 1 AND progress.completed_at IS NULL THEN excluded.completed_at ELSE progress.completed_at END
+       WHERE progress.passed = 0 RETURNING attempts`,
+    [c.user.id, lesson.id, 1, verdict.passed ? 1 : 0, verdict.passed ? challenge.xp_reward : 0, verdict.passed ? new Date().toISOString() : null]
   );
 
+  const firstTryPass = verdict.passed && saved?.attempts === 1;
   let xpAwarded = 0;
   let gamification = null;
-  if (verdict.passed && !(prior && prior.passed)) {
+  if (verdict.passed && saved) {
     xpAwarded = challenge.xp_reward + (firstTryPass ? 10 : 0);
     gamification = await awardXp(c.env, c.user.id, xpAwarded);
     await touchStreak(c.env, c.user.id);

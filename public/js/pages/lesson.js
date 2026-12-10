@@ -5,6 +5,7 @@ import { CodeEditor } from '../editor.js';
 import { highlight } from '../highlight.js';
 import { playCorrect, playWrong, playLevelUp } from '../audio.js';
 
+var frameCleanup = null;
 var WEB_LANGS = new Set(['html', 'css', 'javascript']);
 
 var DIFF_LABELS = { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' };
@@ -190,7 +191,7 @@ function buildChallengePane(data) {
       var okGo = await confirmDialog('Spend XP', 'A hint costs ' + ch.hint_cost + ' XP. Reveal it?', 'Reveal');
       if (!okGo) return;
       try {
-        var res = await api.get('/challenges/' + ch.id + '/hint');
+        var res = await api.post('/challenges/' + ch.id + '/hint');
         var hintBox = el('div', { class: 'result-panel', style: { borderColor: 'var(--warning)', marginTop: '10px' } },
           el('strong', { text: 'Hint: ' }), res.hint);
         qs('#hint-btn', pane).replaceWith(hintBox);
@@ -341,6 +342,8 @@ function runPreview() {
 
   var blob = new Blob([captureScript + docHtml], { type: 'text/html' });
   var url = URL.createObjectURL(blob);
+  frameCleanup?.();
+  frameCleanup = function() { URL.revokeObjectURL(url); };
   var frame = el('iframe', {
     class: 'preview-frame',
     sandbox: 'allow-scripts allow-modals',
@@ -350,7 +353,7 @@ function runPreview() {
   host.append(frame, el('div', { class: 'console-out', id: 'preview-console', style: { marginTop: '10px' }, text: '> console output appears here' }));
 
   window.addEventListener('message', function(e) {
-    if (e.data && e.data.__preview) {
+    if (e.source === frame.contentWindow && e.data && e.data.__preview) {
       var con = qs('#preview-console');
       if (con) con.textContent += '\n' + e.data.text;
     }

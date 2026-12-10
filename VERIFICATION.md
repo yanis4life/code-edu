@@ -1,0 +1,13 @@
+The Worker uses JavaScript ES modules, Cloudflare D1, R2, KV, rate-limit bindings and Queues. Four Python services provide PDF, image, code-analysis and analytics functions. The interface uses static HTML, CSS and browser JavaScript.
+
+Verification targets Node 22 and 24, Python 3.12 or newer, Java 17, PHP 8 and Kotlin on the JVM when its compiler is available. Tests use Node's built-in test runner and SQLite, Python unittest, a real Chromium browser and ChromeDriver. No application dependency was added for testing.
+
+Run npm run check, npm run curriculum, npm test, npm run test:projects and npm run test:browser. The browser test uses an isolated database and a local fixture named yanis4life. Its password is test data. It does not access a production user's password or reset a production account. Screenshots and browser reports are written to test-results.
+
+The curriculum has 400 lessons and challenges per language. The last 50 lessons in each course are checkpoints across ten complete projects. Earlier lessons combine foundations, existing topic explanations and focused implementation, reconstruction and repair exercises. Code-pattern grading verifies required constructs; it does not execute unrestricted learner programs on the server. Project verification executes JavaScript, Python, SQL, PHP and Java examples where their runtimes are available, validates XML documents, and compiles Kotlin when available.
+
+The seed matches existing lessons by language and title, updates them without deleting progress, and preserves challenge identifiers. Superseded lessons retain their records outside the active 1–400 level range. Deployment applies the schema and the generated curriculum explicitly. Pull requests run verification without changing production; the deployment branch publishes only after its verification jobs pass.
+
+Security regression tests cover administrator impersonation during registration, JWT expiration and missing signing keys, refresh replay and banned users, CSRF and origin rejection, private snippets, direct file privacy, attachment recipients, bounded bodies, unsafe repository URLs, upload MIME restrictions, concurrent XP and hint claims, duel ownership and duplicate writes, native rate limiting and contest scoring.
+
+The working checkout predates a different application now on GitHub main. Changes are isolated on security-design-worker. Publishing this Worker must not replace that main branch or its Pages application.

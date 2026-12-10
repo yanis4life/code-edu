@@ -1,4 +1,4 @@
-import { fail } from './utils/http.js';
+import { fail, errors } from './utils/http.js';
 import { logger } from './utils/logger.js';
 
 function compile(pattern) {
@@ -43,7 +43,9 @@ export class Router {
       const m = route.regex.exec(pathname);
       if (!m) continue;
       const params = {};
-      route.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+      try {
+        route.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+      } catch { throw errors.badRequest('Invalid route encoding'); }
       return { route, params };
     }
     return null;
@@ -51,7 +53,7 @@ export class Router {
 
   async dispatch(c) {
     const found = this.match(c.req.method, c.url.pathname);
-    if (!found) return null;
+    if (!found) throw errors.notFound();
     c.params = found.params;
     for (const handler of found.route.handlers) {
       const result = await handler(c);
