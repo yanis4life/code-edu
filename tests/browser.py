@@ -16,11 +16,11 @@ PORT = int(os.environ.get('TEST_PORT', '8787'))
 BASE = f'http://127.0.0.1:{PORT}'
 DRIVER = 'http://127.0.0.1:9515'
 
-def http(method, url, payload=None):
+def http(method, url, payload=None, timeout=30):
     data = None if payload is None else json.dumps(payload).encode()
     request = urllib.request.Request(url, data=data, method=method, headers={'Content-Type': 'application/json'})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read())
     except urllib.error.HTTPError as error:
         raise RuntimeError(error.read().decode()) from None
@@ -45,14 +45,14 @@ results = []
 try:
     ready(BASE + '/api/v1/health')
     ready(DRIVER + '/status')
-    options = {'args': ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--window-size=1440,1000', '--user-data-dir=' + profile.name]}
+    options = {'args': ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--disable-background-networking', '--disable-extensions', '--disable-default-apps', '--no-first-run', '--window-size=1440,1000', '--user-data-dir=' + profile.name]}
     options['prefs'] = {'download.default_directory': profile.name, 'download.prompt_for_download': False}
     binary = os.environ.get('CHROME_BIN')
     if not binary:
         binary = shutil.which('chromium-browser') or shutil.which('chromium') or shutil.which('google-chrome')
     if binary:
         options['binary'] = binary
-    session = http('POST', DRIVER + '/session', {'capabilities': {'alwaysMatch': {'browserName': 'chrome', 'goog:chromeOptions': options, 'goog:loggingPrefs': {'browser': 'ALL'}}}})['value']['sessionId']
+    session = http('POST', DRIVER + '/session', {'capabilities': {'alwaysMatch': {'browserName': 'chrome', 'goog:chromeOptions': options, 'goog:loggingPrefs': {'browser': 'ALL'}}}}, timeout=120)['value']['sessionId']
     def command(method, path, payload=None):
         return http(method, DRIVER + '/session/' + session + path, payload).get('value')
     def execute(script, *args):
