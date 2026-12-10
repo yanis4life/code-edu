@@ -2,6 +2,7 @@ import json
 import struct
 
 from workers import Response, WorkerEntrypoint, Request
+from js import Uint8Array
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 JPEG_SOI = b"\xff\xd8"
@@ -61,7 +62,8 @@ class Default(WorkerEntrypoint):
         path = getattr(request, "path", "") or ""
         if request.method == "GET":
             return Response('{"status":"ok","service":"code-edu-image-worker"}', headers={"Content-Type": "application/json"})
-        body = await request.bytes()
+        buffer = await request.buffer()
+        body = bytes(Uint8Array.new(buffer).to_py())
         if not body:
             return Response(json.dumps({"error": "empty body"}), status_code=400, headers={"Content-Type": "application/json"})
 

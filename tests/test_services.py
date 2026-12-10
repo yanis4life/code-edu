@@ -11,6 +11,9 @@ workers.Response = object
 workers.WorkerEntrypoint = object
 workers.Request = lambda request: request
 sys.modules.setdefault('workers', workers)
+js = types.ModuleType('js')
+js.Uint8Array = object
+sys.modules.setdefault('js', js)
 
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, ROOT / path)
