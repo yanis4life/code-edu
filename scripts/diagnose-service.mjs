@@ -7,10 +7,11 @@ if (!response.ok) throw new Error(`Runtime diagnostics unavailable (${response.s
 const { result } = await response.json();
 const socket = new WebSocket(result.url, 'trace-v1');
 try {
-  await new Promise((resolve, reject) => {
+  await Promise.race([new Promise((resolve, reject) => {
     socket.addEventListener('open', resolve, { once: true });
     socket.addEventListener('error', () => reject(new Error('Runtime diagnostic connection failed')), { once: true });
-  });
+  }), new Promise((_, reject) => setTimeout(() => reject(new Error('Runtime connection timed out')), 15000))]);
+  socket.send(JSON.stringify({ filters: [] }));
   socket.addEventListener('message', async event => {
     const raw = typeof event.data === 'string' ? event.data : await event.data.text();
     try {
@@ -24,5 +25,6 @@ try {
   await new Promise(resolve => setTimeout(resolve, 5000));
 } finally {
   socket.close();
+  setTimeout(() => process.exit(0), 1000).unref();
   await fetch(endpoint + '/' + result.id, { method: 'DELETE', headers });
 }
