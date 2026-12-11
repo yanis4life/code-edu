@@ -5,7 +5,7 @@ function files(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? files(join(directory, entry.name)) : [join(directory, entry.name)]);
 }
 let count = 0;
-for (const file of [...files('src'), ...files('public'), ...files('scripts'), ...files('tests')]) {
+for (const file of [...files('public'), ...files('scripts')]) {
   if (/\.(?:mjs|js)$/.test(file)) {
     const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
     if (result.status !== 0) { process.stderr.write(result.stderr); process.exit(1); }

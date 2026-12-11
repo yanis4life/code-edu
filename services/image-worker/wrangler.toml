@@ -1,4 +1,0 @@
-name = "code-edu-image-worker"
-main = "src/entry.py"
-compatibility_date = "2025-11-02"
-compatibility_flags = ["python_workers"]

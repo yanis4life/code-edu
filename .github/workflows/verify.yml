@@ -1,0 +1,92 @@
+name: Verify CodeEdu
+on:
+  push:
+    paths:
+      - 'app.py'
+      - 'code_similarity.py'
+      - 'hf_space.py'
+      - 'init_db.py'
+      - 'passenger_wsgi.py'
+      - 'requirements.txt'
+      - 'schema/**'
+      - 'python_data/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'public/**'
+      - 'README.md'
+      - 'VERIFICATION.md'
+      - '.github/workflows/verify.yml'
+  pull_request:
+    paths:
+      - 'app.py'
+      - 'code_similarity.py'
+      - 'hf_space.py'
+      - 'init_db.py'
+      - 'passenger_wsgi.py'
+      - 'requirements.txt'
+      - 'schema/**'
+      - 'python_data/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'public/**'
+      - 'README.md'
+      - 'VERIFICATION.md'
+      - '.github/workflows/verify.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install web runtime
+        run: python -m pip install -r requirements.txt
+      - name: Check Python sources
+        run: python -m compileall -q app.py code_similarity.py hf_space.py init_db.py passenger_wsgi.py scripts/import_sqlite_dump.py
+      - name: Test application and code analysis
+        run: python -m unittest tests.test_python_app tests.test_code_similarity -v
+  browser-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check browser JavaScript
+        run: node scripts/check.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          chrome-version: stable
+          install-dependencies: true
+          install-chromedriver: true
+      - name: Install web runtime
+        run: python -m pip install 'Flask>=3.0,<4.0'
+      - name: Run responsive browser flows
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          CHROMEDRIVER_BIN: ${{ steps.chrome.outputs.chromedriver-path }}
+        run: python tests/browser.py
+      - name: Upload browser report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results
+          path: test-results/

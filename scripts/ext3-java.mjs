@@ -1,1 +1,0 @@
-export const LESSONS_JAVA3 = [];

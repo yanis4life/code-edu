@@ -61,6 +61,7 @@ async function init() {
   var right = el('div');
   layout.append(left, right);
   root.append(buildBreadcrumb(), layout);
+  root.append(buildLessonTutor());
 
   left.append(buildTabs(data));
   right.append(buildSidePanel(data));
@@ -407,6 +408,92 @@ function buildSidePanel(data) {
   }
   side.append(tocCard);
   return side;
+}
+
+function buildLessonTutor() {
+  var launcher = el('button', {
+    class: 'lesson-ai-launcher',
+    type: 'button',
+    'aria-label': 'Open CodeEdu robot tutor',
+    'aria-expanded': 'false',
+    'aria-controls': 'lesson-ai-panel'
+  },
+    el('span', { class: 'lesson-ai-orbit lesson-ai-orbit-one', 'aria-hidden': 'true' }),
+    el('span', { class: 'lesson-ai-orbit lesson-ai-orbit-two', 'aria-hidden': 'true' }),
+    el('span', { class: 'lesson-ai-face', 'aria-hidden': 'true' }, el('i', { class: 'fa-solid fa-robot' })),
+    el('span', { class: 'lesson-ai-ping', 'aria-hidden': 'true' })
+  );
+  var close = el('button', { class: 'lesson-ai-close icon-btn', type: 'button', 'aria-label': 'Close robot tutor' }, el('i', { class: 'fa-solid fa-xmark', 'aria-hidden': 'true' }));
+  var log = el('div', { class: 'lesson-ai-log', role: 'log', 'aria-label': 'Lesson tutor conversation' });
+  var status = el('p', { class: 'lesson-ai-status', role: 'status' });
+  var field = el('textarea', { class: 'lesson-ai-input', rows: 2, maxlength: 1500, placeholder: 'Ask about this lesson...', 'aria-label': 'Ask the lesson tutor' });
+  var send = el('button', { class: 'btn btn-primary lesson-ai-send', type: 'submit' }, el('i', { class: 'fa-solid fa-arrow-up', 'aria-hidden': 'true' }), ' Ask tutor');
+  var form = el('form', { class: 'lesson-ai-form' }, field, el('div', { class: 'lesson-ai-form-foot' }, el('span', { text: '10 coins per reply' }), send), status);
+  var panel = el('aside', { id: 'lesson-ai-panel', class: 'lesson-ai-panel', 'aria-label': 'CodeEdu robot tutor', hidden: true },
+    el('div', { class: 'lesson-ai-panel-head' },
+      el('div', { class: 'lesson-ai-title' },
+        el('span', { class: 'lesson-ai-mini-face', 'aria-hidden': 'true' }, el('i', { class: 'fa-solid fa-robot' })),
+        el('div', {}, el('strong', { text: 'CodeEdu tutor' }), el('span', { text: 'Inside this lesson' }))),
+      close),
+    log,
+    form
+  );
+  var intro = el('div', { class: 'lesson-ai-message lesson-ai-message-bot' },
+    el('span', { class: 'lesson-ai-message-mark', 'aria-hidden': 'true' }, el('i', { class: 'fa-solid fa-sparkles' })),
+    el('p', { text: 'I can explain the current idea, give you a nudge, or help you read an error. I will not solve the challenge for you.' })
+  );
+  log.append(intro);
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    launcher.classList.toggle('is-open', open);
+    launcher.setAttribute('aria-expanded', String(open));
+    if (open) setTimeout(function() { field.focus(); }, 80);
+  }
+  function addMessage(text, kind) {
+    var message = el('div', { class: 'lesson-ai-message lesson-ai-message-' + kind });
+    message.append(el('span', { class: 'lesson-ai-message-mark', 'aria-hidden': 'true' }, el('i', { class: kind === 'bot' ? 'fa-solid fa-sparkles' : 'fa-solid fa-arrow-turn-up' })), el('p', { text: text }));
+    log.append(message);
+    log.scrollTop = log.scrollHeight;
+  }
+  function updateCoins(coins) {
+    var balance = qs('#coin-balance');
+    if (balance && typeof coins === 'number') balance.textContent = coins + ' coins';
+    if (typeof coins === 'number' && App.user) App.user.coins = coins;
+  }
+
+  launcher.addEventListener('click', function() { setOpen(panel.hidden); });
+  close.addEventListener('click', function() { setOpen(false); });
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !panel.hidden) setOpen(false);
+  });
+  form.addEventListener('submit', async function(event) {
+    event.preventDefault();
+    var question = field.value.trim();
+    if (!question || send.disabled) return;
+    send.disabled = true;
+    field.disabled = true;
+    addMessage(question, 'user');
+    status.textContent = 'Reading the lesson...';
+    var theory = String(state.lesson.theory || '').slice(0, 2400);
+    var challenge = state.challenge && state.challenge.prompt ? String(state.challenge.prompt).slice(0, 900) : 'There is no active challenge.';
+    var context = 'I am helping a learner inside a CodeEdu lesson. Language: ' + state.lesson.language + '. Lesson title: ' + state.lesson.title + '. Lesson explanation: ' + theory + '. Challenge prompt: ' + challenge + '. The learner asks: ' + question + '. Give a concise explanation or hint that teaches the concept without giving away the challenge answer.';
+    try {
+      var data = await api.post('/ai', { id: crypto.randomUUID(), message: context });
+      addMessage(data.response, 'bot');
+      updateCoins(data.coins);
+      field.value = '';
+      status.textContent = 'Reply received. 10 coins spent.';
+    } catch (error) {
+      status.textContent = error.message;
+      addMessage('I could not answer right now. Try again in a moment.', 'bot');
+    } finally {
+      send.disabled = false;
+      field.disabled = false;
+      field.focus();
+    }
+  });
+  return el('div', { class: 'lesson-ai' }, panel, launcher);
 }
 
 init().catch(function() {});

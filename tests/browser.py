@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -39,8 +40,8 @@ session = None
 profile = tempfile.TemporaryDirectory(prefix='codedu-browser-')
 server_log = (OUT / 'server.log').open('w')
 driver_log = (OUT / 'browser.log').open('w')
-server = subprocess.Popen(['node', 'tests/test-server.mjs'], cwd=ROOT, stdout=server_log, stderr=server_log)
-driver = subprocess.Popen(['chromedriver', '--port=9515', '--allowed-ips=127.0.0.1'], stdout=driver_log, stderr=driver_log)
+server = subprocess.Popen([sys.executable, 'tests/python_browser_server.py'], cwd=ROOT, stdout=server_log, stderr=server_log)
+driver = subprocess.Popen([os.environ.get('CHROMEDRIVER_BIN', 'chromedriver'), '--port=9515', '--allowed-ips=127.0.0.1'], stdout=driver_log, stderr=driver_log)
 results = []
 try:
     ready(BASE + '/api/v1/health')
@@ -105,12 +106,16 @@ try:
             execute('document.querySelector(".sidebar-backdrop").click()')
             assert execute('return document.querySelector(".menu-toggle").getAttribute("aria-expanded")') == 'false'
         results.append(f'Dashboard at {width}px: progress, navigation and layout passed')
-    for path, selector in [('/languages', '.grid-cards .card'), ('/lesson?lang=javascript', '.tabs'), ('/leaderboard', 'table'), ('/projects', '#create-project-btn'), ('/snippets', 'h1'), ('/friends', 'h1'), ('/messages', '.chat-layout'), ('/duel', 'h1'), ('/contests', 'h1'), ('/profile', 'h1')]:
+    for path, selector in [('/languages', '.grid-cards .card'), ('/lesson?lang=javascript', '.tabs'), ('/leaderboard', 'table'), ('/projects', '#create-project-btn'), ('/snippets', 'h1'), ('/friends', 'h1'), ('/messages', '.chat-layout'), ('/duel', 'h1'), ('/contests', 'h1'), ('/profile', 'h1'), ('/admin', '.similarity-tool-form')]:
         visit(path)
         wait_for(f'return !!document.querySelector({json.dumps(selector)})')
         assert not overflow(), f'Route overflow: {path}'
         assert execute('return document.querySelectorAll("main .skeleton").length') == 0, f'Stale loading state: {path}'
         results.append(f'Authenticated route {path}: rendered')
+    visit('/admin')
+    execute('document.querySelector("#similarity-challenge-id").value = "1"; document.querySelector(".similarity-tool-form").requestSubmit()')
+    wait_for('return document.querySelector(".similarity-status").textContent.includes("fewer than two successful")')
+    results.append('Admin GPU similarity tool: empty state and challenge request passed')
     size(1440)
     visit('/lesson?lang=javascript')
     wait_for('return !!document.querySelector(".option-row")')
